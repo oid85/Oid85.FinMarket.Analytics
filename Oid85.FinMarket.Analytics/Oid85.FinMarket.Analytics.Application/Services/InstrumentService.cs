@@ -19,6 +19,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         {
             var instruments = (await instrumentRepository.GetInstrumentsAsync()) ?? [];
             var storageInstruments = await GetStorageInstrumentAsync();
+            var storageEmitents = await GetStorageEmitentsAsync();
 
             foreach (var instrument in instruments)
             {
@@ -31,9 +32,20 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                     instrument.Lot = storageInstrument.Lot;
                     instrument.MaturityDate = storageInstrument.MaturityDate;
                     instrument.Nkd = storageInstrument.Nkd;
-                    instrument.Nominal = storageInstrument.Nominal;
-                    instrument.Rating = storageInstrument.Rating;
+                    instrument.Nominal = storageInstrument.Nominal;                    
                     instrument.FloatingCouponFlag = storageInstrument.FloatingCouponFlag;
+
+                    foreach (var emitent in storageEmitents)
+                    {
+                        var keyWords = emitent.KeyWord!.Split(';').ToList();
+
+                        foreach (var keyWord in keyWords)
+                            if (storageInstrument.Name.Contains(keyWord))
+                            {
+                                instrument.Rating = emitent.Rating;
+                                instrument.EmitentName = emitent.Name;
+                            }
+                    }
                 }
             }
 
@@ -82,6 +94,18 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                     Lot = x.Lot,
                     Rating = x.Rating,
                     FloatingCouponFlag = x.FloatingCouponFlag
+                })
+                .ToList();
+
+        /// <inheritdoc />
+        public async Task<List<Emitent>> GetStorageEmitentsAsync() =>
+            (await storageApiClient.GetEmitentListAsync(new())).Result.Emitents
+                .Select(x =>
+                new Emitent
+                {                    
+                    Name = x.Name,
+                    Rating = x.Rating,
+                    KeyWord = x.KeyWord
                 })
                 .ToList();
 

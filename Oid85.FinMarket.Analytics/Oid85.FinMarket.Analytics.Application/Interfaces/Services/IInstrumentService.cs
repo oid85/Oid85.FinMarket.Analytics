@@ -25,6 +25,11 @@ namespace Oid85.FinMarket.Analytics.Application.Interfaces.Services
         Task<List<Instrument>> GetStorageInstrumentAsync();
 
         /// <summary>
+        /// Получить эмитенты с хранилища
+        /// </summary>
+        Task<List<Emitent>> GetStorageEmitentsAsync();
+
+        /// <summary>
         /// Синхронизировать инструменты со Storage
         /// </summary>
         Task SyncInstrumentListAsync();

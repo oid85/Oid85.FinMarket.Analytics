@@ -14,6 +14,11 @@ namespace Oid85.FinMarket.Analytics.Application.Interfaces.ApiClients
         Task<GetInstrumentListResponse> GetInstrumentListAsync(GetInstrumentListRequest request);
 
         /// <summary>
+        /// Получить эмитенты
+        /// </summary>
+        Task<GetEmitentListResponse> GetEmitentListAsync(GetEmitentListRequest request);
+
+        /// <summary>
         /// Получить цены по тикеру
         /// </summary>
         Task<GetInstrumentPriceResponse> GetInstrumentPriceAsync(GetInstrumentPriceRequest request);

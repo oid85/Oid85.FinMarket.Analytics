@@ -1,4 +1,5 @@
-﻿using Oid85.FinMarket.Analytics.Application.Helpers;
+﻿using System.Diagnostics.Metrics;
+using Oid85.FinMarket.Analytics.Application.Helpers;
 using Oid85.FinMarket.Analytics.Application.Interfaces.ApiClients;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Repositories;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
@@ -8,6 +9,7 @@ using Oid85.FinMarket.Analytics.Core.Models;
 using Oid85.FinMarket.Analytics.Core.Requests;
 using Oid85.FinMarket.Analytics.Core.Requests.ApiClient;
 using Oid85.FinMarket.Analytics.Core.Responses;
+using Oid85.FinMarket.Analytics.Core.Responses.ApiClient;
 
 namespace Oid85.FinMarket.Analytics.Application.Services.Life
 {
@@ -19,93 +21,66 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
         IMoneyRepository moneyRepository) 
         : IBondLifePortfolioService
     {
-        public async Task<LifePortfolioResponse> GetPositionListAsync(LifePortfolioRequest request)
+        public async Task<LifeBondPortfolioResponse> GetPositionListAsync(LifePortfolioRequest request)
         {
-            var portfolioResponse = await traderTinkoffApiClient.GetPortfolioInfoAsync(
-                new TinkoffPortfolioInfoRequest { AccountName = "Bonds" });
+            var portfolioResult = (await traderTinkoffApiClient.GetPortfolioInfoAsync(new () { AccountName = "Bonds" })).Result;
+            var portfolioTickers = portfolioResult.Positions.Select(x => x.Ticker).ToList();
 
-            var portfolioPositionData = portfolioResponse.Result.Positions
-                .ToDictionary(k => k.Ticker, v => v);
+            var emitents = (await instrumentService.GetStorageEmitentsAsync()) ?? [];
 
-            var lifePositionData = (await positionRepository.GetAsync())
-                .ToDictionary(k => k.Ticker, v => v);
+            double totalSum = Convert.ToDouble(portfolioResult.TotalSum);
+            double money = Convert.ToDouble(portfolioResult.Money);
 
-            var instrumentData = (await instrumentService.GetInstrumentListAsync())
-                .Where(x => x.Type == KnownInstrumentTypes.Bond)
-                .Where(x => lifePositionData.ContainsKey(x.Ticker))
-                .ToDictionary(k => k.Ticker, v => v);           
-
-            var weightData = portfolioPositionData.ToDictionary(k => k.Key, v => GetWeight(v.Key));
-
-            double totalSum = Convert.ToDouble(portfolioResponse.Result.TotalSum);
-            double money = Convert.ToDouble(portfolioResponse.Result.Money);
-
-            var positions = portfolioPositionData.Values
-                .Select(x =>
-                {
-                    instrumentData.TryGetValue(x.Ticker, out var instrument);                    
-                    portfolioPositionData.TryGetValue(x.Ticker, out var portfolioPosition);
-
-                    string name = portfolioPosition?.Name ?? string.Empty;                    
-                    var weight = GetWeight(x.Ticker);
-                    var lifeSize = portfolioPosition?.Size ?? 0;
-                    var price = portfolioPosition?.CurrentPrice ?? 0;
-                    var cost = GetCost(x.Ticker);
-                    var size = GetSize(x.Ticker);
-                    var percent = (cost / totalSum * 100.0).RoundTo(2);
-                    var (delta, deltaText) = GetDelta(size, lifeSize);
-                    var (deltaPercent, deltaPercentText) = GetDeltaPercent(size, lifeSize);
-                    string recommendation = GetRecommendation(deltaPercent);
-                    string colorFill = GetColor(deltaPercent);
-
-                    return new LifePositionItem
-                    {
-                        Ticker = x.Ticker,
-                        Name = name,                        
-                        Weight = weight,
-                        Cost = cost,
-                        Percent = percent,
-                        Size = size,
-                        LifeSize = lifeSize,
-                        Price = Convert.ToDouble(price),
-                        Delta = delta,
-                        DeltaPercent = deltaPercent,
-                        DeltaText = deltaText,
-                        DeltaPercentText = deltaPercentText,
-                        Recommendation = recommendation,
-                        ColorFill = colorFill
-                    };
-                })
-                .ToList();
-            
-            return new LifePortfolioResponse
+            var response = new LifeBondPortfolioResponse
             {
-                TotalSum = totalSum,
                 Money = money,
-                PortfolioPositions = GetOrderedPositions(positions, request.OrderField),
+                TotalSum = totalSum,
                 MoneyStatistics = await GetMoneyStatisticsAsync()
             };
 
-            double GetWeight(string ticker) => 1.0;
+            List<(Emitent Emitent, PositionData Position)> positionsWithEmitent = [];
 
-            int GetSize(string ticker)
-            {                
-                portfolioPositionData.TryGetValue(ticker, out var portfolioPosition);
+            foreach (var position in portfolioResult.Positions)
+                positionsWithEmitent.Add(new(emitents.Find(x => x.Name == GetEmitent(position.Name).Name)!, position));
 
-                double tickerCost = GetCost(ticker);
-                double price = Convert.ToDouble(portfolioPosition?.CurrentPrice ?? 0);
+            var positionEmitents = positionsWithEmitent.DistinctBy(x => x.Emitent.Name).Select(x => x.Emitent).OrderBy(x => x.Name).ToList();
 
-                return price == 0.0 ? 0 : Convert.ToInt32(Math.Truncate(tickerCost / price));
+            foreach (var emitent in positionEmitents)
+            {
+                response.EmitentPositions.Add(
+                    new LifeBondEmitentPosition
+                    {
+                        EmitentName = emitent.Name,
+                        Rating = emitent.Rating ?? string.Empty,
+                        ColorFill = KnownColors.White,
+                        BondPositions = [.. positionsWithEmitent
+                            .Where(x => x.Emitent.Name == emitent.Name)
+                            .Select(x => 
+                                new LifeBondPosition
+                                {
+                                    Ticker = x.Position.Ticker,
+                                    Name = x.Position.Name,
+                                    LifeSize = x.Position.Size,
+                                    LifeCost = Convert.ToDouble(x.Position.Cost).RoundTo(2),
+                                    ColorFill = KnownColors.LightGreen,
+                                })]
+                    });
             }
 
-            double GetCost(string ticker)
-            {                
-                weightData.TryGetValue(ticker, out var weight);
+            return response;
 
-                double weightSum = weightData.Values.Sum();
-                double share = weight / weightSum;
+            (string Name, string Rating) GetEmitent(string instrumentName)
+            {
+                foreach (var emitent in emitents)
+                {
+                    var keyWords = emitent.KeyWord!.Split(';').ToList();
 
-                return (totalSum * share).RoundTo(2);
+                    foreach (var keyWord in keyWords)
+                        if (instrumentName.Contains(keyWord))
+                            return (emitent.Name ?? string.Empty, emitent.Rating ?? string.Empty);
+                }
+
+                return (string.Empty, string.Empty);
             }
         }
 

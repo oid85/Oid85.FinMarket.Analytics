@@ -20,14 +20,14 @@ public class BondLifePortfolioController(
     /// Список позиций
     /// </summary>
     [HttpPost("position/list")]
-    [ProducesResponseType(typeof(BaseResponse<LifePortfolioResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<LifePortfolioResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<LifePortfolioResponse>), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(BaseResponse<LifeBondPortfolioResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<LifeBondPortfolioResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<LifeBondPortfolioResponse>), StatusCodes.Status500InternalServerError)]
     public Task<IActionResult> BondLifePortfolioAsync(
         [FromBody] LifePortfolioRequest request) =>
         GetResponseAsync(
             () => portfolioService.GetPositionListAsync(request),
-            result => new BaseResponse<LifePortfolioResponse> { Result = result });
+            result => new BaseResponse<LifeBondPortfolioResponse> { Result = result });
 
     /// <summary>
     /// Импорт позиций

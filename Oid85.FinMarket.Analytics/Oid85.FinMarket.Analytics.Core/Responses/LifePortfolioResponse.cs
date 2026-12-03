@@ -57,6 +57,16 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
+        /// Наименование эмитента
+        /// </summary>
+        public string EmitentName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Кредитный рейтинг эмитента
+        /// </summary>
+        public string Rating { get; set; } = string.Empty;
+
+        /// <summary>
         /// Сектор
         /// </summary>
         public string Sector { get; set; } = string.Empty;
@@ -65,11 +75,6 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
         /// Доходность, %
         /// </summary>
         public double Yield { get; set; }
-
-        /// <summary>
-        /// Кредитный рейтинг
-        /// </summary>
-        public string Rating { get; set; } = string.Empty;
 
         /// <summary>
         /// Стоимость позиции (расч.)

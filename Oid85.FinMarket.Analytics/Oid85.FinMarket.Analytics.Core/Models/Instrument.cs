@@ -21,6 +21,11 @@
         public string Name { get; set; }
 
         /// <summary>
+        /// Наименование эмитента
+        /// </summary>
+        public string EmitentName { get; set; }
+
+        /// <summary>
         /// Инструмент выбран
         /// </summary>
         public bool IsSelected { get; set; }
@@ -73,6 +78,6 @@
         /// <summary>
         /// Признак плавающего купона
         /// </summary>
-        public bool? FloatingCouponFlag { get; set; } = null;
+        public bool? FloatingCouponFlag { get; set; } = null;        
     }
 }

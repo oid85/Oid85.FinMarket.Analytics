@@ -57,7 +57,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             lifePortfolioItemData["SevenEtf"].LifeCost = sevenEtfLifePortfolio.TotalSum.RoundTo(2);
             lifePortfolioItemData["ThreeEtf"].LifeCost = Convert.ToDouble(threeEtfLifePortfolio.Result.TotalSum).RoundTo(2);
             lifePortfolioItemData["Momentum"].LifeCost = Convert.ToDouble(momentumLifePortfolio.Result.TotalSum).RoundTo(2);
-            lifePortfolioItemData["FutureWeekUltimateSmoother"].LifeCost = Convert.ToDouble(followTrendPortfolio.Result.TotalSum).RoundTo(2);
+            lifePortfolioItemData["ShareWeekUltimateSmoother"].LifeCost = Convert.ToDouble(followTrendPortfolio.Result.TotalSum).RoundTo(2);
 
             foreach (var (_, portfolio) in lifePortfolioItemData)
             {
@@ -136,7 +136,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 new MoneyDateValue { Date = today, Money = sevenEtfLifePortfolio.TotalSum.RoundTo(2), PortfolioName = "SevenEtf" },
                 new MoneyDateValue { Date = today, Money = Convert.ToDouble(threeEtfLifePortfolio.Result.TotalSum).RoundTo(2), PortfolioName = "ThreeEtf" },
                 new MoneyDateValue { Date = today, Money = Convert.ToDouble(momentumLifePortfolio.Result.TotalSum).RoundTo(2), PortfolioName = "Momentum" },
-                new MoneyDateValue { Date = today, Money = Convert.ToDouble(followTrendPortfolio.Result.TotalSum).RoundTo(2), PortfolioName = "FutureWeekUltimateSmoother" }
+                new MoneyDateValue { Date = today, Money = Convert.ToDouble(followTrendPortfolio.Result.TotalSum).RoundTo(2), PortfolioName = "ShareWeekUltimateSmoother" }
             ]);
         }
 
