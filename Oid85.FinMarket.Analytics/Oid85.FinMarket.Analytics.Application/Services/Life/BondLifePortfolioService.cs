@@ -45,9 +45,11 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
 
             var positionEmitents = positionsWithEmitent.DistinctBy(x => x.Emitent.Name).Select(x => x.Emitent).OrderBy(x => x.Name).ToList();
 
+            List<LifeBondEmitentPosition> emitentPositions = []; 
+
             foreach (var emitent in positionEmitents)
             {
-                response.EmitentPositions.Add(
+                emitentPositions.Add(
                     new LifeBondEmitentPosition
                     {
                         EmitentName = emitent.Name,
@@ -67,6 +69,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                     });
             }
 
+            response.EmitentPositions = [.. emitentPositions.OrderBy(x => x.EmitentName)];
+
             return response;
 
             (string Name, string Rating) GetEmitent(string instrumentName)
@@ -82,77 +86,6 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
 
                 return (string.Empty, string.Empty);
             }
-        }
-
-        private static (int delta, string deltaText) GetDelta(int size, int lifeSize)
-        {
-            int delta = size - lifeSize;
-
-            string deltaText = delta switch
-            {
-                > 0 => $"купить {Math.Abs(delta)} шт.",
-                < 0 => $"продать {Math.Abs(delta)} шт.",
-                _ => string.Empty
-            };
-
-            return (delta, deltaText);
-        }
-
-        private static (double deltaPercent, string deltaPercentText) GetDeltaPercent(int size, int lifeSize)
-        {
-            int delta = size - lifeSize;
-
-            double deltaPercent = (Convert.ToDouble(delta) / Convert.ToDouble(lifeSize) * 100.0).RoundTo(2);
-
-            string deltaPercentText = deltaPercent switch
-            {
-                > 0.0 => $"(-) меньше расч. на {Math.Abs(deltaPercent)} %",
-                < 0.0 => $"(+) больше расч. на {Math.Abs(deltaPercent)} %",
-                _ => string.Empty
-            };
-
-            return (deltaPercent, deltaPercentText);
-        }
-
-        private static string GetRecommendation(double deltaPercent)
-        {
-            const double deltaLimit = 10.0;
-
-            return deltaPercent switch
-            {
-                > deltaLimit => $"докупить",
-                < -1 * deltaLimit => $"сократить",
-                _ => string.Empty
-            };
-        }
-
-        private static string GetColor(double deltaPercent)
-        {
-            const double deltaLimit = 10.0;
-
-            return deltaPercent switch
-            {
-                > deltaLimit => KnownColors.LightYellow,
-                < -1 * deltaLimit => KnownColors.LightYellow,
-                _ => KnownColors.LightGreen
-            };
-        }
-
-        private static List<LifePositionItem> GetOrderedPositions(
-            List<LifePositionItem> positions, string? orderField)
-        {
-            List<LifePositionItem> orderedPositions = orderField switch
-            {
-                "Percent" => [.. positions.OrderByDescending(x => x.Percent)],
-                "Yield" => [.. positions.OrderByDescending(x => x.Yield)],
-                "DeltaPercent" => [.. positions.OrderByDescending(x => x.DeltaPercent)],
-                _ => [.. positions.OrderByDescending(x => x.Name)]
-            };
-
-            for (int i = 0; i < orderedPositions.Count; i++)
-                orderedPositions[i].Number = i + 1;
-
-            return orderedPositions;
         }
 
         private async Task<MoneyStatistics> GetMoneyStatisticsAsync() =>
