@@ -49,12 +49,17 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
 
             foreach (var emitent in positionEmitents)
             {
+                var lifeCost = Convert.ToDouble(positionsWithEmitent.Where(x => x.Emitent.Name == emitent.Name).Sum(x => x.Position.Cost));
+                var lifePercent = lifeCost / totalSum * 100.0;
+
                 emitentPositions.Add(
                     new LifeBondEmitentPosition
                     {
                         EmitentName = emitent.Name,
                         Rating = emitent.Rating ?? string.Empty,
                         ColorFill = KnownColors.White,
+                        LifeCost = lifeCost.RoundTo(2),
+                        LifePercent = lifePercent.RoundTo(2),
                         BondPositions = [.. positionsWithEmitent
                             .Where(x => x.Emitent.Name == emitent.Name)
                             .Select(x => 
@@ -69,7 +74,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                     });
             }
 
-            response.EmitentPositions = [.. emitentPositions.OrderBy(x => x.EmitentName)];
+            response.EmitentPositions = [.. emitentPositions.OrderByDescending(x => x.LifeCost)];
 
             return response;
 
