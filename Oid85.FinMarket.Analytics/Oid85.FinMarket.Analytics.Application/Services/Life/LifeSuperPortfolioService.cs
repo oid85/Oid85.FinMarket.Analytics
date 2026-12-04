@@ -15,8 +15,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
         ITraderFinamApiClient traderFinamApiClient,
         IShareLifePortfolioService shareLifePortfolioService,
         IBondLifePortfolioService bondLifePortfolioService,
-        ISevenEtfLifePortfolioService sevenEtfLifePortfolioService,
-        IThreeEtfLifePortfolioService threeEtfLifePortfolioService,
+        ISevenEtfLifePortfolioService sevenEtfLifePortfolioService,        
         ILifePortfolioRepository lifePortfolioRepository,
         IMoneyRepository moneyRepository)
         : ILifeSuperPortfolioService
