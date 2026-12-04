@@ -11,6 +11,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
 {
     public class ShareMomentumLifePortfolioService(        
         ITraderFinamApiClient traderFinamApiClient,
+        IInstrumentService instrumentService,
         IMoneyRepository moneyRepository)
         : IShareMomentumLifePortfolioService
     {
@@ -28,13 +29,17 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
 
             double totalSum = Convert.ToDouble(lifePortfolioInfo.TotalSum + lifePortfolioInfo.Money).RoundTo(2);
 
+            var instrumentData = (await instrumentService.GetInstrumentListAsync())
+                .ToDictionary(k => k.Ticker, v => v);
+
             var positions = portfolioPositionData.Values
                 .Select(x =>
                 {
                     priceData.TryGetValue(x.Ticker, out var priceValue);
                     portfolioPositionData.TryGetValue(x.Ticker, out var portfolioPosition);
+                    instrumentData.TryGetValue(x.Ticker, out var instrument);
 
-                    string name = portfolioPosition?.Name ?? string.Empty;
+                    string name = x.Ticker == "FMMM" ? "Денежный рынок" : instrument?.Name ?? string.Empty;
                     var weight = GetWeight(x.Ticker);
                     var lifeSize = portfolioPosition?.Size ?? 0;
                     var price = priceValue.RoundTo(2);
