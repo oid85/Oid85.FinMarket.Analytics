@@ -38,13 +38,10 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                     var weight = GetWeight(x.Ticker);
                     var lifeSize = portfolioPosition?.Size ?? 0;
                     var price = priceValue.RoundTo(2);
-                    var cost = GetCost(x.Ticker);
-                    var size = GetSize(x.Ticker);
+                    var cost = Convert.ToDouble(portfolioPosition?.Cost ?? 0).RoundTo(2);
+                    var size = portfolioPosition?.Size ?? 0;
                     var percent = (cost / totalSum * 100.0).RoundTo(2);
-                    var (delta, deltaText) = GetDelta(size, lifeSize);
-                    var (deltaPercent, deltaPercentText) = GetDeltaPercent(size, lifeSize);
-                    string recommendation = GetRecommendation(deltaPercent);
-                    string colorFill = GetColor(deltaPercent);
+                    string colorFill = KnownColors.LightGreen;
 
                     return new LifePositionItem
                     {
@@ -56,11 +53,6 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                         Size = size,
                         LifeSize = lifeSize,
                         Price = price,
-                        Delta = delta,
-                        DeltaPercent = deltaPercent,
-                        DeltaText = deltaText,
-                        DeltaPercentText = deltaPercentText,
-                        Recommendation = recommendation,
                         ColorFill = colorFill
                     };
                 })
@@ -93,61 +85,6 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 return (totalSum * share).RoundTo(2);
             }        
         }
-
-        private static (int delta, string deltaText) GetDelta(int size, int lifeSize)
-        {
-            int delta = size - lifeSize;
-
-            string deltaText = delta switch
-            {
-                > 0 => $"купить {Math.Abs(delta)} шт.",
-                < 0 => $"продать {Math.Abs(delta)} шт.",
-                _ => string.Empty
-            };
-
-            return (delta, deltaText);
-        }
-
-        private static (double deltaPercent, string deltaPercentText) GetDeltaPercent(int size, int lifeSize)
-        {
-            int delta = size - lifeSize;
-
-            double deltaPercent = (Convert.ToDouble(delta) / Convert.ToDouble(lifeSize) * 100.0).RoundTo(2);
-
-            string deltaPercentText = deltaPercent switch
-            {
-                > 0.0 => $"(-) меньше расч. на {Math.Abs(deltaPercent)} %",
-                < 0.0 => $"(+) больше расч. на {Math.Abs(deltaPercent)} %",
-                _ => string.Empty
-            };
-
-            return (deltaPercent, deltaPercentText);
-        }
-
-        private static string GetRecommendation(double deltaPercent)
-        {
-            const double deltaLimit = 10.0;
-
-            return deltaPercent switch
-            {
-                > deltaLimit => $"докупить",
-                < -1 * deltaLimit => $"сократить",
-                _ => string.Empty
-            };
-        }
-
-        private static string GetColor(double deltaPercent)
-        {
-            const double deltaLimit = 10.0;
-
-            return deltaPercent switch
-            {
-                > deltaLimit => KnownColors.LightYellow,
-                < -1 * deltaLimit => KnownColors.LightYellow,
-                _ => KnownColors.LightGreen
-            };
-        }
-
         private static List<LifePositionItem> GetOrderedPositions(
             List<LifePositionItem> positions, string? orderField)
         {
