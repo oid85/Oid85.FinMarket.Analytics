@@ -1,8 +1,8 @@
-﻿using System.Drawing;
-using Oid85.FinMarket.Analytics.Application.Helpers;
+﻿using Oid85.FinMarket.Analytics.Application.Helpers;
 using Oid85.FinMarket.Analytics.Application.Interfaces.ApiClients;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Repositories;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
+using Oid85.FinMarket.Analytics.Application.Interfaces.Services.Life;
 using Oid85.FinMarket.Analytics.Common.KnownConstants;
 using Oid85.FinMarket.Analytics.Common.Utils;
 using Oid85.FinMarket.Analytics.Core.Models;
@@ -15,7 +15,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
         ITraderFinamApiClient traderFinamApiClient,
         IShareLifePortfolioService shareLifePortfolioService,
         IBondLifePortfolioService bondLifePortfolioService,
-        ISevenEtfLifePortfolioService sevenEtfLifePortfolioService,        
+        ISevenEtfLifePortfolioService sevenEtfLifePortfolioService,
+        IEtfFollowTrendLifePortfolioService etfFollowTrendLifePortfolioService,
         ILifePortfolioRepository lifePortfolioRepository,
         IMoneyRepository moneyRepository)
         : ILifeSuperPortfolioService
@@ -36,17 +37,19 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             var bondLifePortfolio = await bondLifePortfolioService.GetPositionListAsync(new ());
             var shareLifePortfolio = await shareLifePortfolioService.GetPositionListAsync(new ());
             var sevenEtfLifePortfolio = await sevenEtfLifePortfolioService.GetPositionListAsync(new ());
+            var etfFollowTrendPortfolio = await etfFollowTrendLifePortfolioService.GetPositionListAsync(new());
             var threeEtfLifePortfolio = await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RIK9C3" });
-            var momentumLifePortfolio = await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RK3DV" });
-            var followTrendPortfolio = await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RN85G" });
+            var shareMomentumLifePortfolio = await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RK3DV" });
+            var shareFollowTrendPortfolio = await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RN85G" });            
 
             double totalSum =
                 (bondLifePortfolio.TotalSum +
                 shareLifePortfolio.TotalSum +
                 sevenEtfLifePortfolio.TotalSum +
+                etfFollowTrendPortfolio.TotalSum +
                 Convert.ToDouble(threeEtfLifePortfolio.Result.TotalSum) +
-                Convert.ToDouble(momentumLifePortfolio.Result.TotalSum) +
-                Convert.ToDouble(followTrendPortfolio.Result.TotalSum))
+                Convert.ToDouble(shareMomentumLifePortfolio.Result.TotalSum) +
+                Convert.ToDouble(shareFollowTrendPortfolio.Result.TotalSum))
                 .RoundTo(2);
 
             double weightSum = lifePortfolioData.Values.Sum(x => x.Weight ?? 0);
@@ -54,9 +57,10 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             lifePortfolioItemData["Bond"].LifeCost = bondLifePortfolio.TotalSum.RoundTo(2);
             lifePortfolioItemData["Share"].LifeCost = shareLifePortfolio.TotalSum.RoundTo(2);
             lifePortfolioItemData["SevenEtf"].LifeCost = sevenEtfLifePortfolio.TotalSum.RoundTo(2);
+            lifePortfolioItemData["EtfWeekUltimateSmoother"].LifeCost = etfFollowTrendPortfolio.TotalSum.RoundTo(2);
             lifePortfolioItemData["ThreeEtf"].LifeCost = Convert.ToDouble(threeEtfLifePortfolio.Result.TotalSum).RoundTo(2);
-            lifePortfolioItemData["Momentum"].LifeCost = Convert.ToDouble(momentumLifePortfolio.Result.TotalSum).RoundTo(2);
-            lifePortfolioItemData["ShareWeekUltimateSmoother"].LifeCost = Convert.ToDouble(followTrendPortfolio.Result.TotalSum).RoundTo(2);
+            lifePortfolioItemData["Momentum"].LifeCost = Convert.ToDouble(shareMomentumLifePortfolio.Result.TotalSum).RoundTo(2);
+            lifePortfolioItemData["ShareWeekUltimateSmoother"].LifeCost = Convert.ToDouble(shareFollowTrendPortfolio.Result.TotalSum).RoundTo(2);
 
             foreach (var (_, portfolio) in lifePortfolioItemData)
             {
@@ -113,17 +117,19 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             var bondLifePortfolio = await bondLifePortfolioService.GetPositionListAsync(new());
             var shareLifePortfolio = await shareLifePortfolioService.GetPositionListAsync(new());
             var sevenEtfLifePortfolio = await sevenEtfLifePortfolioService.GetPositionListAsync(new());
+            var etfFollowTrendPortfolio = await etfFollowTrendLifePortfolioService.GetPositionListAsync(new());
             var threeEtfLifePortfolio = await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RIK9C3" });
-            var momentumLifePortfolio = await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RK3DV" });
-            var followTrendPortfolio = await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RN85G" });
+            var shareMomentumLifePortfolio = await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RK3DV" });
+            var shareFollowTrendPortfolio = await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RN85G" });
 
             double totalSum =
                 (bondLifePortfolio.TotalSum +
                 shareLifePortfolio.TotalSum +
                 sevenEtfLifePortfolio.TotalSum +
+                etfFollowTrendPortfolio.TotalSum +
                 Convert.ToDouble(threeEtfLifePortfolio.Result.TotalSum) +
-                Convert.ToDouble(momentumLifePortfolio.Result.TotalSum) +
-                Convert.ToDouble(followTrendPortfolio.Result.TotalSum))
+                Convert.ToDouble(shareMomentumLifePortfolio.Result.TotalSum) +
+                Convert.ToDouble(shareFollowTrendPortfolio.Result.TotalSum))
                 .RoundTo(2);
 
             var today = DateOnly.FromDateTime(DateTime.Today);
@@ -131,11 +137,12 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             await moneyRepository.AddAsync([
                 new MoneyDateValue { Date = today, Money = totalSum, PortfolioName = "SuperPortfolio" },
                 new MoneyDateValue { Date = today, Money = bondLifePortfolio.TotalSum.RoundTo(2), PortfolioName = "Bond" },
-                new MoneyDateValue { Date = today, Money = shareLifePortfolio.TotalSum.RoundTo(2), PortfolioName = "Share" },                
+                new MoneyDateValue { Date = today, Money = shareLifePortfolio.TotalSum.RoundTo(2), PortfolioName = "Share" },
                 new MoneyDateValue { Date = today, Money = sevenEtfLifePortfolio.TotalSum.RoundTo(2), PortfolioName = "SevenEtf" },
+                new MoneyDateValue { Date = today, Money = etfFollowTrendPortfolio.TotalSum.RoundTo(2), PortfolioName = "EtfWeekUltimateSmoother" },
                 new MoneyDateValue { Date = today, Money = Convert.ToDouble(threeEtfLifePortfolio.Result.TotalSum).RoundTo(2), PortfolioName = "ThreeEtf" },
-                new MoneyDateValue { Date = today, Money = Convert.ToDouble(momentumLifePortfolio.Result.TotalSum).RoundTo(2), PortfolioName = "Momentum" },
-                new MoneyDateValue { Date = today, Money = Convert.ToDouble(followTrendPortfolio.Result.TotalSum).RoundTo(2), PortfolioName = "ShareWeekUltimateSmoother" }
+                new MoneyDateValue { Date = today, Money = Convert.ToDouble(shareMomentumLifePortfolio.Result.TotalSum).RoundTo(2), PortfolioName = "Momentum" },
+                new MoneyDateValue { Date = today, Money = Convert.ToDouble(shareFollowTrendPortfolio.Result.TotalSum).RoundTo(2), PortfolioName = "ShareWeekUltimateSmoother" }
             ]);
         }
 

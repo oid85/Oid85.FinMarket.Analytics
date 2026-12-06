@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Oid85.FinMarket.Analytics.Application.Factories;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Factories;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
+using Oid85.FinMarket.Analytics.Application.Interfaces.Services.Life;
 using Oid85.FinMarket.Analytics.Application.Services;
 using Oid85.FinMarket.Analytics.Application.Services.Life;
 
@@ -25,18 +26,20 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IFundamentalScoreService, FundamentalScoreService>();
         services.AddScoped<IMacroService, MacroService>();
         services.AddScoped<IPortfolioBacktestService, PortfolioBacktestService>();
+        services.AddScoped<IDiagramService, DiagramService>();
+        services.AddScoped<IFundamentalParameterRatioService, FundamentalParameterRatioService>();
+        services.AddScoped<IBulletinService, BulletinService>();
+        services.AddScoped<IBlogService, BlogService>();
+        services.AddTransient<IJobService, JobService>();
+
         services.AddScoped<IBondLifePortfolioService, BondLifePortfolioService>();
         services.AddScoped<IThreeEtfLifePortfolioService, ThreeEtfLifePortfolioService>();
         services.AddScoped<ISevenEtfLifePortfolioService, SevenEtfLifePortfolioService>();
         services.AddScoped<IShareLifePortfolioService, ShareLifePortfolioService>();
         services.AddScoped<IShareMomentumLifePortfolioService, ShareMomentumLifePortfolioService>();
         services.AddScoped<IShareFollowTrendLifePortfolioService, ShareFollowTrendLifePortfolioService>();
+        services.AddScoped<IEtfFollowTrendLifePortfolioService, EtfFollowTrendLifePortfolioService>();
         services.AddScoped<ILifeSuperPortfolioService, LifeSuperPortfolioService>();
-        services.AddScoped<IDiagramService, DiagramService>();
-        services.AddScoped<IFundamentalParameterRatioService, FundamentalParameterRatioService>();
-        services.AddScoped<IBulletinService, BulletinService>();
-        services.AddScoped<IBlogService, BlogService>();
-        services.AddTransient<IJobService, JobService>();
 
         services.AddScoped<IAnalyseParameterFactory, AnalyseParameterFactory>();
     }

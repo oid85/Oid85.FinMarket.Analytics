@@ -1,4 +1,5 @@
 ﻿using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
+using Oid85.FinMarket.Analytics.Application.Interfaces.Services.Life;
 
 namespace Oid85.FinMarket.Analytics.Application.Services
 {
