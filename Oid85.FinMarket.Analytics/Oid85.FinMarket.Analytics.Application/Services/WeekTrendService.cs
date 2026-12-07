@@ -21,13 +21,17 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             var startDate = DateOnly.FromDateTime(DateTime.Today.AddDays(-7 * (request.LastWeeksCount + 1)));
             var today = DateOnly.FromDateTime(DateTime.Today);
 
-            var tickers = (await positionRepository.GetAsync()).Select(x => x.Ticker).ToList();
+            List<string> tickers = [
+                    .. (await positionRepository.GetAsync()).Select(x => x.Ticker),
+                    "TDIV", "TITR", "TMOS", "TRND", "TBRU", "TOFZ", "TGLD", "TLCB"
+                ];
 
             var instruments = ((await instrumentRepository.GetInstrumentsAsync()) ?? [])
                 .Where(x => tickers.Contains(x.Ticker))
                 .ToList();
 
             var shares = instruments.Where(x => x.Type == KnownInstrumentTypes.Share).ToList();
+            var etfs = instruments.Where(x => x.Type == KnownInstrumentTypes.Etf).ToList();
 
             var candleData = await dataService.GetCandleDataAsync(tickers);
             var ultimateSmootherData = await dataService.GetUltimateSmootherDataAsync(tickers);
@@ -42,7 +46,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                     WeekStartDay = x.WeekStartDay,
                     WeekEndDay = x.WeekEndDay
                 })],
-                Shares = GetWeekDeltaDataList(shares)
+                Shares = GetWeekDeltaDataList(shares),
+                Etfs = GetWeekDeltaDataList(etfs)
             };
 
             return response;

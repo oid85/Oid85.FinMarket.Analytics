@@ -21,7 +21,10 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             var from = DateOnly.FromDateTime(DateTime.Today.AddDays(-1 * request.LastDaysCount));
             var to = DateOnly.FromDateTime(DateTime.Today);
 
-            var tickers = (await positionRepository.GetAsync()).Select(x => x.Ticker).ToList();
+            List<string> tickers = [
+                    .. (await positionRepository.GetAsync()).Select(x => x.Ticker),
+                    "TDIV", "TITR", "TMOS", "TRND", "TBRU", "TOFZ", "TGLD", "TLCB"
+                ];
 
             var instruments = ((await instrumentRepository.GetInstrumentsAsync()) ?? [])
                 .Where(x => tickers.Contains(x.Ticker))
