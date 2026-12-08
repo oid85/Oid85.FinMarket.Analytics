@@ -34,14 +34,39 @@
         public string Sector { get; set; } = string.Empty;
 
         /// <summary>
+        /// Вес
+        /// </summary>
+        public double Weight { get; set; }
+
+        /// <summary>
         /// Стоимость позиции (life)
         /// </summary>
         public double LifeCost { get; set; }
 
         /// <summary>
-        /// Доля (расч.)
+        /// Доля (life)
         /// </summary>
         public double LifePercent { get; set; }
+
+        /// <summary>
+        /// Стоимость позиции (расч.)
+        /// </summary>
+        public double Cost { get; set; }
+
+        /// <summary>
+        /// Доля (расч.)
+        /// </summary>
+        public double Percent { get; set; }
+
+        /// <summary>
+        /// Разница между реальной и расчетной позицией в процентах (текст)
+        /// </summary>
+        public string DeltaPercentText { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Рекомендация
+        /// </summary>
+        public string Recommendation { get; set; } = string.Empty;
 
         /// <summary>
         /// Цвет
