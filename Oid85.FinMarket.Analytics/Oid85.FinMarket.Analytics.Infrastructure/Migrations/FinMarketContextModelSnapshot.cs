@@ -23,34 +23,6 @@ namespace Oid85.FinMarket.Analytics.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityAlwaysColumns(modelBuilder);
 
-            modelBuilder.Entity("Oid85.FinMarket.Analytics.Infrastructure.Database.Entities.BondLifePositionEntity", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<double?>("Price")
-                        .HasColumnType("double precision");
-
-                    b.Property<int?>("Size")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Ticker")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<double?>("Weight")
-                        .HasColumnType("double precision");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("BondLifePositionEntities", "public");
-                });
-
             modelBuilder.Entity("Oid85.FinMarket.Analytics.Infrastructure.Database.Entities.InstrumentEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -143,34 +115,6 @@ namespace Oid85.FinMarket.Analytics.Infrastructure.Migrations
                     b.ToTable("ParameterEntities", "public");
                 });
 
-            modelBuilder.Entity("Oid85.FinMarket.Analytics.Infrastructure.Database.Entities.SevenEtfLifePositionEntity", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<double?>("Price")
-                        .HasColumnType("double precision");
-
-                    b.Property<int?>("Size")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Ticker")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<double?>("Weight")
-                        .HasColumnType("double precision");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("SevenEtfLifePositionEntities", "public");
-                });
-
             modelBuilder.Entity("Oid85.FinMarket.Analytics.Infrastructure.Database.Entities.ShareLifePositionEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -197,34 +141,6 @@ namespace Oid85.FinMarket.Analytics.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ShareLifePositionEntities", "public");
-                });
-
-            modelBuilder.Entity("Oid85.FinMarket.Analytics.Infrastructure.Database.Entities.ThreeEtfLifePositionEntity", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<double?>("Price")
-                        .HasColumnType("double precision");
-
-                    b.Property<int?>("Size")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Ticker")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<double?>("Weight")
-                        .HasColumnType("double precision");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("ThreeEtfLifePositionEntities", "public");
                 });
 #pragma warning restore 612, 618
         }

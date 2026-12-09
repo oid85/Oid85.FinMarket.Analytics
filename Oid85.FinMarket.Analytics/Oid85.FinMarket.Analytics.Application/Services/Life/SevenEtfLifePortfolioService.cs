@@ -5,7 +5,6 @@ using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Services.Life;
 using Oid85.FinMarket.Analytics.Common.KnownConstants;
 using Oid85.FinMarket.Analytics.Common.Utils;
-using Oid85.FinMarket.Analytics.Core.Models;
 using Oid85.FinMarket.Analytics.Core.Requests;
 using Oid85.FinMarket.Analytics.Core.Requests.ApiClient;
 using Oid85.FinMarket.Analytics.Core.Responses;
@@ -15,9 +14,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
     public class SevenEtfLifePortfolioService(
         ITraderTinkoffOidApiClient traderTinkoffApiClient,
         IInstrumentService instrumentService,
-        IDataService dataService,
-        ISevenEtfLifePositionRepository positionRepository,
-        IParameterRepository parameterRepository,
+        IDataService dataService,        
         IMoneyRepository moneyRepository) 
         : ISevenEtfLifePortfolioService
     {
@@ -35,16 +32,13 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             var portfolioPositionData = portfolioResponse.Result.Positions
                 .ToDictionary(k => k.Ticker, v => v);
 
-            var lifePositionData = (await positionRepository.GetAsync())
-                .ToDictionary(k => k.Ticker, v => v);
-
-            var tickers = lifePositionData.Keys.ToList();
+            var tickers = portfolioPositionData.Keys.ToList();
 
             var candleData = await dataService.GetCandleDataAsync(tickers);
 
             var instrumentData = (await instrumentService.GetInstrumentListAsync())
                 .Where(x => x.Type == KnownInstrumentTypes.Etf)
-                .Where(x => lifePositionData.ContainsKey(x.Ticker))
+                .Where(x => portfolioPositionData.ContainsKey(x.Ticker))
                 .ToDictionary(k => k.Ticker, v => v);
 
             var weightData = portfolioPositionData.ToDictionary(k => k.Key, v => GetWeight(v.Key));
@@ -56,7 +50,6 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 .Select(x =>
                 {
                     instrumentData.TryGetValue(x.Ticker, out var instrument);
-                    lifePositionData.TryGetValue(x.Ticker, out var lifePosition);
                     portfolioPositionData.TryGetValue(x.Ticker, out var portfolioPosition);
                     weightData.TryGetValue(x.Ticker, out var weight);
 
@@ -265,28 +258,5 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
 
         private async Task<MoneyStatistics> GetMoneyStatisticsAsync() =>
             MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync("SevenEtf"));
-
-        public async Task<LifePortfolioImportResponse> ImportPositionListAsync(LifePortfolioImportRequest request)
-        {
-            var path = await parameterRepository.GetParameterValueAsync("SnowballHoldingsFilePath");
-
-            var models =
-                (await File.ReadAllLinesAsync(path!))
-                .Skip(1)
-                .Select(x => x.Split(','))
-                .Select(x => new LifePosition
-                {
-                    Ticker = x[0].Replace("\"", ""),
-                    Name = x[1].Replace("\"", ""),
-                    Size = int.Parse(x[3].Replace("\"", "")),
-                    Weight = 1.0
-                })
-                .ToList();
-
-            await positionRepository.DeleteAsync();
-            await positionRepository.AddAsync(models);
-
-            return new();
-        }
     }
 }

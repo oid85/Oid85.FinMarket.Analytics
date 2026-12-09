@@ -28,17 +28,4 @@ public class BondLifePortfolioController(
         GetResponseAsync(
             () => portfolioService.GetPositionListAsync(request),
             result => new BaseResponse<LifeBondPortfolioResponse> { Result = result });
-
-    /// <summary>
-    /// Импорт позиций
-    /// </summary>
-    [HttpPost("position/import")]
-    [ProducesResponseType(typeof(BaseResponse<LifePortfolioImportResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<LifePortfolioImportResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<LifePortfolioImportResponse>), StatusCodes.Status500InternalServerError)]
-    public Task<IActionResult> BondLifePortfolioImportAsync(
-        [FromBody] LifePortfolioImportRequest request) =>
-        GetResponseAsync(
-            () => portfolioService.ImportPositionListAsync(request),
-            result => new BaseResponse<LifePortfolioImportResponse> { Result = result });
 }

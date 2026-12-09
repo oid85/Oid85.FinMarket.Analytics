@@ -9,8 +9,7 @@ using Oid85.FinMarket.Analytics.Core.Responses;
 
 namespace Oid85.FinMarket.Analytics.Application.Services.Life
 {
-    public class ThreeEtfLifePortfolioService(
-        IThreeEtfLifePositionRepository positionRepository,
+    public class ThreeEtfLifePortfolioService(        
         ITraderFinamApiClient traderFinamApiClient,
         IMoneyRepository moneyRepository)
         : IThreeEtfLifePortfolioService
@@ -22,26 +21,22 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             var portfolioPositionData = lifePortfolioInfo.Positions
                 .ToDictionary(k => k.Ticker, v => v);
 
-            var lifePositionData = (await positionRepository.GetAsync())
-                .ToDictionary(k => k.Ticker, v => v);
-
-            var tickers = lifePositionData.Keys.Select(x => $"{x}@MISX").ToList();
+            var tickers = portfolioPositionData.Keys.Select(x => $"{x}@MISX").ToList();
 
             var priceData = lifePortfolioInfo.Positions
                 .ToDictionary(k => k.Ticker.Replace("@MISX", ""), v => Convert.ToDouble(v.CurrentPrice));
 
-            var weightData = lifePositionData.ToDictionary(k => k.Key, v => GetWeight(v.Key));
+            var weightData = portfolioPositionData.ToDictionary(k => k.Key, v => GetWeight(v.Key));
 
             double totalSum = Convert.ToDouble(lifePortfolioInfo.TotalSum + lifePortfolioInfo.Money).RoundTo(2);
 
-            var positions = lifePositionData.Values
+            var positions = portfolioPositionData.Values
                 .Select(x =>
-                {
-                    lifePositionData.TryGetValue(x.Ticker, out var lifePosition);
+                {                    
                     priceData.TryGetValue(x.Ticker, out var priceValue);
                     portfolioPositionData.TryGetValue(x.Ticker, out var portfolioPosition);
 
-                    string name = lifePosition?.Name ?? string.Empty;
+                    string name = portfolioPosition?.Name ?? string.Empty;
                     var weight = GetWeight(x.Ticker);
                     var lifeSize = portfolioPosition?.Size ?? 0;
                     var price = priceValue.RoundTo(2);
