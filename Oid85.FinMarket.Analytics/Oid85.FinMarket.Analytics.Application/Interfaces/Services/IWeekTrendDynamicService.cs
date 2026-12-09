@@ -6,7 +6,7 @@ namespace Oid85.FinMarket.Analytics.Application.Interfaces.Services
     /// <summary>
     /// Сервис WeekTrend
     /// </summary>
-    public interface IWeekTrendService
+    public interface IWeekTrendDynamicService
     {
         /// <summary>
         /// Изменение цены по неделям

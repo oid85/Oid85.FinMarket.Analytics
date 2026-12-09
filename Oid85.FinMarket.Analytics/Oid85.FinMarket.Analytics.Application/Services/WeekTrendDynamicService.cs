@@ -9,11 +9,11 @@ using Oid85.FinMarket.Analytics.Core.Responses;
 namespace Oid85.FinMarket.Analytics.Application.Services
 {
     /// <inheritdoc />
-    public class WeekTrendService(
+    public class WeekTrendDynamicService(
         IInstrumentRepository instrumentRepository,
         IShareLifePositionRepository positionRepository,
         IDataService dataService)
-        : IWeekTrendService
+        : IWeekTrendDynamicService
     {
         /// <inheritdoc />
         public async Task<GetWeekDeltaResponse> GetWeekDeltaAsync(GetWeekDeltaRequest request)

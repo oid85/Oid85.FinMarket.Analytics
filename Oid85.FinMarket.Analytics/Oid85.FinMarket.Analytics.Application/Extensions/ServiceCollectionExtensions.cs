@@ -19,14 +19,13 @@ public static class ServiceCollectionExtensions
     {
         services.AddScoped<IDataService, DataService>();
         services.AddScoped<ITrendDynamicService, TrendDynamicService>();
-        services.AddScoped<IWeekTrendService, WeekTrendService>();
+        services.AddScoped<IWeekTrendDynamicService, WeekTrendDynamicService>();
         services.AddScoped<IInstrumentService, InstrumentService>();
         services.AddScoped<IFundamentalService, FundamentalService>();
         services.AddScoped<IFundamentalScoreService, FundamentalScoreService>();
         services.AddScoped<IMacroService, MacroService>();
         services.AddScoped<IPortfolioBacktestService, PortfolioBacktestService>();
         services.AddScoped<IFundamentalParameterRatioService, FundamentalParameterRatioService>();
-        services.AddScoped<IBulletinService, BulletinService>();
         services.AddScoped<IBlogService, BlogService>();
         services.AddTransient<IJobService, JobService>();
 

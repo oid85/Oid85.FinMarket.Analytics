@@ -13,7 +13,7 @@ namespace Oid85.FinMarket.Analytics.WebHost.Controller;
 [Route("api/week-trends")]
 [ApiController]
 public class WeekTrendController(
-    IWeekTrendService weekTrendService)
+    IWeekTrendDynamicService trendDynamicService)
     : BaseController
 {
     /// <summary>
@@ -26,6 +26,6 @@ public class WeekTrendController(
     public Task<IActionResult> GetWeekDeltaAsync(
         [FromBody] GetWeekDeltaRequest request) =>
         GetResponseAsync(
-            () => weekTrendService.GetWeekDeltaAsync(request),
+            () => trendDynamicService.GetWeekDeltaAsync(request),
             result => new BaseResponse<GetWeekDeltaResponse> { Result = result });
 }
