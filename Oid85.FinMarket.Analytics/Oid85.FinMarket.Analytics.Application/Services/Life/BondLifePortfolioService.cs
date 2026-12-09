@@ -87,7 +87,9 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
 
             response.EmitentPositions = [
                     .. emitentPositions.Where(x => x.EmitentName == "ОФЗ"),
-                    .. emitentPositions.Where(x => x.EmitentName != "ОФЗ").OrderByDescending(x => x.Rating)
+                    .. emitentPositions.Where(x => x.EmitentName != "ОФЗ").Where(x => x.Rating == "AAA").OrderByDescending(x => x.LifeCost),
+                    .. emitentPositions.Where(x => x.EmitentName != "ОФЗ").Where(x => x.Rating == "AA").OrderByDescending(x => x.LifeCost),
+                    .. emitentPositions.Where(x => x.EmitentName != "ОФЗ").Where(x => x.Rating == "A").OrderByDescending(x => x.LifeCost)
                 ];
 
             for (int i = 0; i < response.EmitentPositions.Count; i++)
