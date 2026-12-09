@@ -13,8 +13,7 @@ namespace Oid85.FinMarket.Analytics.WebHost.Controller;
 [Route("api/trends")]
 [ApiController]
 public class TrendController(
-    ITrendDynamicService trendDynamicService,
-    ICompareTrendService compareTrendService)
+    ITrendDynamicService trendDynamicService)
     : BaseController
 {
     /// <summary>
@@ -29,17 +28,4 @@ public class TrendController(
         GetResponseAsync(
             () => trendDynamicService.GetTrendDynamicAsync(request),
             result => new BaseResponse<GetTrendDynamicResponse> { Result = result });
-
-    /// <summary>
-    /// Получить анализ сравнения трендов
-    /// </summary>
-    [HttpPost("compare")]
-    [ProducesResponseType(typeof(BaseResponse<GetCompareTrendResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<GetCompareTrendResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<GetCompareTrendResponse>), StatusCodes.Status500InternalServerError)]
-    public Task<IActionResult> GetCompareTrendAsync(
-        [FromBody] GetCompareTrendRequest request) =>
-        GetResponseAsync(
-            () => compareTrendService.GetCompareTrendAsync(request),
-            result => new BaseResponse<GetCompareTrendResponse> { Result = result });
 }

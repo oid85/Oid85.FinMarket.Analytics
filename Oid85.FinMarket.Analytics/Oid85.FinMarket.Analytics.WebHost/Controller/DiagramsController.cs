@@ -17,19 +17,6 @@ public class DiagramsController(
     : BaseController
 {
     /// <summary>
-    /// Графики цен
-    /// </summary>
-    [HttpPost("close-price")]
-    [ProducesResponseType(typeof(BaseResponse<GetClosePriceDiagramResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<GetClosePriceDiagramResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<GetClosePriceDiagramResponse>), StatusCodes.Status500InternalServerError)]
-    public Task<IActionResult> GetClosePriceDiagramAsync(
-        [FromBody] GetClosePriceDiagramRequest request) =>
-        GetResponseAsync(
-            () => diagramService.GetClosePriceDiagramAsync(request),
-            result => new BaseResponse<GetClosePriceDiagramResponse> { Result = result });
-
-    /// <summary>
     /// График индикатора TrendAggregate
     /// </summary>
     [HttpPost("trend-aggregate")]

@@ -10,65 +10,11 @@ using Oid85.FinMarket.Analytics.Core.Responses;
 namespace Oid85.FinMarket.Analytics.Application.Services
 {
     public class DiagramService(
-        IInstrumentService instrumentService,
         IDataService dataService,
         IInstrumentRepository instrumentRepository,
-        IShareLifePositionRepository positionRepository,
-        IParameterRepository parameterRepository)
+        IShareLifePositionRepository positionRepository)
         : IDiagramService
     {
-        public async Task<GetClosePriceDiagramResponse> GetClosePriceDiagramAsync(GetClosePriceDiagramRequest request)
-        {
-            var allInstruments = (await instrumentService.GetAnalyticInstrumentListAsync(new())).Instruments.ToList();
-
-            List<string> indexTickers = [KnownIndexTickers.IMOEX, KnownIndexTickers.MCFTR, KnownIndexTickers.RGBI, KnownIndexTickers.RVI];
-
-            var indexes = allInstruments
-                .Where(x => x.Type == KnownInstrumentTypes.Index)
-                .OrderBy(x => indexTickers.Contains(x.Ticker))
-                .ToList();
-
-            var instrumentsIsSelected = allInstruments
-                .Where(x => x.Type == KnownInstrumentTypes.Share || x.Type == KnownInstrumentTypes.Etf)
-                .Where(x => x.IsSelected)                
-                .OrderBy(x => x.Ticker)
-                .ToList();
-
-            List<GetAnalyticInstrumentListItemResponse> instruments = [.. indexes, .. instrumentsIsSelected];
-
-            var tickers = instruments.Select(x => x.Ticker).ToList();
-
-            var response = new GetClosePriceDiagramResponse();
-
-            var closePriceDiagramData = await dataService.GetClosePriceDataAsync(tickers);
-            var ultimateSmootherData = await dataService.GetUltimateSmootherDataAsync(tickers);
-
-            var items = new List<GetClosePriceDiagramItemResponse>();
-
-            var years = int.Parse((await parameterRepository.GetParameterValueAsync(KnownParameters.DiagramPeriodShortYears)) ?? "1");
-
-            foreach (var instrument in instruments)
-            {
-                items.Add(
-                    new()
-                    {
-                        Ticker = instrument.Ticker,
-                        Name = instrument.Name,                        
-                        Data = [.. ultimateSmootherData[instrument.Ticker].Where(x => x.Date >= DateOnly.FromDateTime(DateTime.Today.AddYears(-1 * years))).Select(x => new GetClosePriceDiagramDateValueResponse { Date = x.Date, Value = x.Value })],
-                        TrendState = TrendStateHelper.GetTrendState(ultimateSmootherData[instrument.Ticker]).Message                        
-                    });
-            }
-
-            response.Items =
-                [
-                    .. items.Where(x => x.TrendState == KnownTrendStates.UpTrend),
-                    .. items.Where(x => x.TrendState == KnownTrendStates.NoTrend),
-                    .. items.Where(x => x.TrendState == KnownTrendStates.DownTrend)
-                ];
-
-            return response;
-        }
-
         public async Task<GetTrendAggregateDiagramResponse> GetTrendAggregateDiagramAsync(GetTrendAggregateDiagramRequest request)
         {
             var tickers = (await positionRepository.GetAsync()).Select(x => x.Ticker).ToList();
