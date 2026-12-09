@@ -25,7 +25,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IFundamentalScoreService, FundamentalScoreService>();
         services.AddScoped<IMacroService, MacroService>();
         services.AddScoped<IPortfolioBacktestService, PortfolioBacktestService>();
-        services.AddScoped<IDiagramService, DiagramService>();
         services.AddScoped<IFundamentalParameterRatioService, FundamentalParameterRatioService>();
         services.AddScoped<IBulletinService, BulletinService>();
         services.AddScoped<IBlogService, BlogService>();
