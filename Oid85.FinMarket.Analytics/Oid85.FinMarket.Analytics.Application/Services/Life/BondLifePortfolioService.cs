@@ -85,7 +85,10 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                     });
             }
 
-            response.EmitentPositions = [.. emitentPositions.OrderByDescending(x => x.LifeCost)];
+            response.EmitentPositions = [
+                    .. emitentPositions.Where(x => x.EmitentName == "ОФЗ"),
+                    .. emitentPositions.Where(x => x.EmitentName != "ОФЗ").OrderByDescending(x => x.Rating)
+                ];
 
             for (int i = 0; i < response.EmitentPositions.Count; i++)
                 response.EmitentPositions[i].Number = i + 1;
@@ -108,10 +111,12 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
 
             double GetWeight(Emitent emitent)
             {
-                if (emitent.Name == "ОФЗ") return 30.0;
-                if (emitent.Rating == "AAA") return 3.0;
-                if (emitent.Rating == "AA") return 2.0;
+                if (emitent.Name == "ОФЗ") return 20.0;
+
+                if (emitent.Rating == "AAA") return 1.0;
+                if (emitent.Rating == "AA") return 1.0;
                 if (emitent.Rating == "A") return 1.0;
+
                 return 1.0;
             }
 
