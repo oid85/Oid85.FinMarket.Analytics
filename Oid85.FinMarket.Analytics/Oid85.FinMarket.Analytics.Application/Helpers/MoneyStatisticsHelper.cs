@@ -20,6 +20,7 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
             (moneyStatistics.QuarterYield, moneyStatistics.QuarterYieldPercent) = GetYield(quarterValues);
             (moneyStatistics.MonthYield, moneyStatistics.MonthYieldPercent) = GetYield(monthValues);
             (moneyStatistics.WeekYield, moneyStatistics.WeekYieldPercent) = GetYield(weekValues);
+            (moneyStatistics.DayYield, moneyStatistics.DayYieldPercent) = GetDayYield(weekValues);
 
             moneyStatistics.EquitySeries =
             [
@@ -40,6 +41,16 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
         private static (double Yield, double YieldPercent) GetYield(List<MoneyDateValue> moneyDateValues)
         {
             var first = moneyDateValues[0].Money;
+            var last = moneyDateValues[^1].Money;
+
+            var yield = last - first;
+            var yieldPercent = yield / first * 100.0;
+
+            return (yield.RoundTo(2), yieldPercent.RoundTo(2));
+        }
+        private static (double Yield, double YieldPercent) GetDayYield(List<MoneyDateValue> moneyDateValues)
+        {
+            var first = moneyDateValues[^2].Money;
             var last = moneyDateValues[^1].Money;
 
             var yield = last - first;

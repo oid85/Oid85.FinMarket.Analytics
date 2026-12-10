@@ -20,6 +20,8 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
         public double MonthYieldPercent { get; set; }
         public double WeekYield { get; set; }
         public double WeekYieldPercent { get; set; }
+        public double DayYield { get; set; }
+        public double DayYieldPercent { get; set; }
         public double MaxDrawdownPercent { get; set; }
         public double CurrentDrawdownPercent { get; set; }
         public List<DiagramSeries> EquitySeries { get; set; } = [];
