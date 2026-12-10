@@ -25,9 +25,7 @@ namespace Oid85.FinMarket.Analytics.Infrastructure.Database.Repositories
                         Id = x.Id,
                         Ticker = x.Ticker,
                         Name = x.Name,
-                        Size = x.Size, 
-                        Price = x.Price, 
-                        Weight = x.Weight
+                        Size = x.Size
                     })
                 .OrderBy(x => x.Ticker)
                 .ToList();
@@ -46,8 +44,7 @@ namespace Oid85.FinMarket.Analytics.Infrastructure.Database.Repositories
                     Id = Guid.NewGuid(),
                     Ticker = x.Ticker,
                     Name = x.Name,
-                    Size = x.Size,
-                    Weight = x.Weight
+                    Size = x.Size
                 })
                 .ToList();
 

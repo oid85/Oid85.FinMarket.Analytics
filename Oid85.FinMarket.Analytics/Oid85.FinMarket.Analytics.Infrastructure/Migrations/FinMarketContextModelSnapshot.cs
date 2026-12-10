@@ -125,18 +125,12 @@ namespace Oid85.FinMarket.Analytics.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<double?>("Price")
-                        .HasColumnType("double precision");
-
                     b.Property<int?>("Size")
                         .HasColumnType("integer");
 
                     b.Property<string>("Ticker")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<double?>("Weight")
-                        .HasColumnType("double precision");
 
                     b.HasKey("Id");
 

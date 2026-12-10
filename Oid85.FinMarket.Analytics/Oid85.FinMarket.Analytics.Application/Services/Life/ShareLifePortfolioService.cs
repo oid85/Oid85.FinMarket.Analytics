@@ -276,8 +276,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 {
                     Ticker = x[0].Replace("\"", ""),
                     Name = x[1].Replace("\"", ""),
-                    Size = int.Parse(x[3].Replace("\"", "")),
-                    Weight = 1.0
+                    Size = int.Parse(x[3].Replace("\"", ""))
                 })
                 .ToList();
 
