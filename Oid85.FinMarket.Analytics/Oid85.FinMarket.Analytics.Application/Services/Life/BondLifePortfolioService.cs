@@ -14,7 +14,6 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
     public class BondLifePortfolioService(
         ITraderTinkoffEldApiClient traderTinkoffApiClient,
         IInstrumentService instrumentService,        
-        IParameterRepository parameterRepository,
         IMoneyRepository moneyRepository) 
         : IBondLifePortfolioService
     {
@@ -62,6 +61,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                     new LifeBondEmitentPosition
                     {
                         EmitentName = emitent.Name,
+                        Alias = emitent.Alias ?? string.Empty,
                         Rating = emitent.Rating ?? string.Empty,
                         ColorFill = colorFill,
                         Weight = weight,

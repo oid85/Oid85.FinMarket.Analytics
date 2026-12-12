@@ -13,6 +13,7 @@
     public class GetEmitentListItemResponse
     {
         public string Name { get; set; } = string.Empty;
+        public string? Alias { get; set; }
         public string? Rating { get; set; }
         public string? KeyWord { get; set; }
     }

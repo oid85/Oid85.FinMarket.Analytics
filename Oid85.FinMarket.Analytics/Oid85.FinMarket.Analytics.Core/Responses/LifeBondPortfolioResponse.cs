@@ -24,6 +24,11 @@
         public string EmitentName { get; set; } = string.Empty;
 
         /// <summary>
+        /// Псевдоним эмитента
+        /// </summary>
+        public string Alias { get; set; } = string.Empty;
+
+        /// <summary>
         /// Кредитный рейтинг эмитента
         /// </summary>
         public string Rating { get; set; } = string.Empty;
@@ -76,7 +81,7 @@
         /// <summary>
         /// Облигации
         /// </summary>
-        public List<LifeBondPosition> BondPositions { get; set; } = [];
+        public List<LifeBondPosition> BondPositions { get; set; } = [];        
     }
 
     public class LifeBondPosition

@@ -6,6 +6,7 @@
     public class Emitent
     {
         public string Name { get; set; }
+        public string? Alias { get; set; }
         public string? Rating { get; set; }
         public string? KeyWord { get; set; }
     }

@@ -104,6 +104,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 new Emitent
                 {                    
                     Name = x.Name,
+                    Alias = x.Alias,
                     Rating = x.Rating,
                     KeyWord = x.KeyWord
                 })
