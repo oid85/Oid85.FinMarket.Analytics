@@ -1,8 +1,11 @@
-﻿namespace Oid85.FinMarket.Analytics.Core.Models
+﻿using System.Diagnostics;
+
+namespace Oid85.FinMarket.Analytics.Core.Models
 {
     /// <summary>
     /// Свеча
     /// </summary>
+    [DebuggerDisplay("Date: {Date}, Close: {Close}")]
     public class Candle
     {
         /// <summary>
