@@ -140,24 +140,9 @@
         public double? GetBenchmarkChange(string ticker) => !BenchmarkChangeData.TryGetValue(ticker, out var result) ? null : result;
 
         /// <summary>
-        /// Получить долю в индексе IMOEX по тикеру
-        /// </summary>
-        public double? GetMoexIndexShare(string ticker) => !MoexIndexShareData.TryGetValue(ticker, out var result) ? null : result;
-
-        /// <summary>
         /// Получить фундаментальные данные по тикеру
         /// </summary>
         public List<FundamentalMetric> GetFundamentalMetrics(string ticker) => !FundamentalMetricData.TryGetValue(ticker, out var result) ? [] : result;
-
-        /// <summary>
-        /// Получить флаг заполненности данных по фундаменталу
-        /// </summary>
-        public bool? GetFillFundamental(string ticker) => !FillFundamentalData.TryGetValue(ticker, out var result) ? false : result;
-
-        /// <summary>
-        /// Получить актуальный отчет
-        /// </summary>
-        public string GetReport(string ticker) => !ReportData.TryGetValue(ticker, out var result) ? string.Empty : result;
 
         /// <summary>
         /// Получить доп. данные фундаментального анализа по тикеру

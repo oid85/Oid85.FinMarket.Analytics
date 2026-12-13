@@ -4,9 +4,6 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
 {
     public class GetAnalyticFundamentalParameterListResponse
     {
-        public int TotalCount { get; set; }
-        public int NoFillDataCount { get; set; }
-        public string NoFillDataTickers { get; set; }
         public List<AnalyticFundamentalParameterListItem> FundamentalParameters { get; set; } = [];
     }
 
@@ -16,11 +13,8 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
         public string Ticker { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
         public string Sector { get; set; } = string.Empty;
-        public string Report { get; set; } = string.Empty;
-        public bool FillData { get; set; }
         public FundamentalScore? Score { get; set; } = null;
         public double? BenchmarkChange { get; set; }
-        public double? Moex { get; set; }
         public string? Concept { get; set; } = string.Empty;
         public List<string> Periods { get; set; } = [];
         public List<double?> Price { get; set; } = [];

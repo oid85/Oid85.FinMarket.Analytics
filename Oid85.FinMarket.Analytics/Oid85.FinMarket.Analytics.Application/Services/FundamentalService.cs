@@ -147,9 +147,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                     Sector = analyticInstruments.First(x => x.Ticker == instrument.Ticker)?.Sector ?? string.Empty,
                     Name = instrument.Name,                    
                     BenchmarkChange = analyseDataContext.GetBenchmarkChange(instrument.Ticker),
-                    Moex = analyseDataContext.GetMoexIndexShare(instrument.Ticker),
-                    Concept = analyseDataContext.GetExtData(instrument.Ticker)?.Concept,
-                    Report = analyseDataContext.GetReport(instrument.Ticker)
+                    Concept = analyseDataContext.GetExtData(instrument.Ticker)?.Concept
                 };
 
                 var metrics = analyseDataContext.GetFundamentalMetrics(instrument.Ticker);                
@@ -183,8 +181,6 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                     item.OwnCapitalNumberShares.Add(await analyseParameterFactory.CreateOwnCapitalNumberSharesAsync(instrument.Ticker, periods[i]));
                     item.DividendYield.Add(await analyseParameterFactory.CreateDividendYieldAsync(instrument.Ticker, periods[i]));
                     item.DeltaMinMax.Add(await analyseParameterFactory.CreateDeltaMinMaxAsync(instrument.Ticker, periods[i]));
-
-                    item.FillData = analyseDataContext.GetFillFundamental(instrument.Ticker) ?? false;
                 }
 
                 item.Score = await fundamentalScoreService.GetFundamentalScoreAsync(instrument.Ticker);
@@ -195,10 +191,6 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             var response = new GetAnalyticFundamentalParameterListResponse { FundamentalParameters = [.. items.OrderByDescending(x => x.Score?.Score.Value)] };
 
             int number = 1; foreach (var item in response.FundamentalParameters) item.Number = number++;
-
-            response.TotalCount = items.Count;
-            response.NoFillDataCount = items.Count(x => !x.FillData);
-            response.NoFillDataTickers = string.Join(", ", items.Where(x => !x.FillData).Select(x => x.Ticker).ToList());
 
             return response;
         }
