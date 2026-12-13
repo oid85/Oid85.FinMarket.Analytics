@@ -17,7 +17,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         {
             int period = 10;            
 
-            var from = DateOnly.FromDateTime(DateTime.Today.AddDays(-90));
+            var from = DateOnly.FromDateTime(DateTime.Today.AddDays(-30));
             var to = DateOnly.FromDateTime(DateTime.Today);
             var dates = DateUtils.GetDates(from, to);
 
