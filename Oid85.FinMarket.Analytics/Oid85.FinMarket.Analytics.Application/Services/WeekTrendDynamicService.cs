@@ -10,6 +10,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 {
     /// <inheritdoc />
     public class WeekTrendDynamicService(
+        IFundamentalService fundamentalService,
         IInstrumentRepository instrumentRepository,
         IShareLifePositionRepository positionRepository,
         IDataService dataService)
@@ -18,23 +19,25 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         /// <inheritdoc />
         public async Task<GetWeekDeltaResponse> GetWeekDeltaAsync(GetWeekDeltaRequest request)
         {
+            request.LastWeeksCount = 10;
+
             var startDate = DateOnly.FromDateTime(DateTime.Today.AddDays(-7 * (request.LastWeeksCount + 1)));
             var today = DateOnly.FromDateTime(DateTime.Today);
 
-            List<string> tickerSet = [
+            var fundamentalRatings = (await fundamentalService.GetFundamentalRatingListAsync(new() { FilterType = "HighDividend" })).Items;
+
+            var instruments = (await instrumentRepository.GetInstrumentsAsync()) ?? [];
+
+            List<string> tickerList = [
                     .. (await positionRepository.GetAsync()).Select(x => x.Ticker),
-                    "NMTP", "MRKP", "HEAD", "SIBN", "TRNFP", "MRKV", "MSRS", "MRKU", "MTSS", "SFIN", "IRAO", "SBER", "AQUA", "TATNP", "LKOH", "LSNGP", "MOEX",
-                    "TDIV", "TITR", "TMOS", "TRND", "TBRU", "TOFZ", "TGLD", "TLCB"
+                    .. fundamentalRatings.Select(x => x.Ticker),
+                    .. instruments.Where(x => x.Type == KnownInstrumentTypes.Etf).Select(x => x.Ticker)
                 ];
 
-            var tickers = tickerSet.Distinct().ToList();
+            var tickers = tickerList.Distinct().ToList();
 
-            var instruments = ((await instrumentRepository.GetInstrumentsAsync()) ?? [])
-                .Where(x => tickers.Contains(x.Ticker))
-                .ToList();
-
-            var shares = instruments.Where(x => x.Type == KnownInstrumentTypes.Share).ToList();
-            var etfs = instruments.Where(x => x.Type == KnownInstrumentTypes.Etf).ToList();
+            var shares = instruments.Where(x => tickers.Contains(x.Ticker)).Where(x => x.Type == KnownInstrumentTypes.Share).ToList();
+            var etfs = instruments.Where(x => tickers.Contains(x.Ticker)).Where(x => x.Type == KnownInstrumentTypes.Etf).ToList();
 
             var candleData = await dataService.GetCandleDataAsync(tickers);
             var ultimateSmootherData = await dataService.GetUltimateSmootherDataAsync(tickers);

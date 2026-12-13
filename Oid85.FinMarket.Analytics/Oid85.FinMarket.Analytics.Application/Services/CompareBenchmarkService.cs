@@ -9,6 +9,7 @@ using Oid85.FinMarket.Analytics.Core.Responses;
 namespace Oid85.FinMarket.Analytics.Application.Services
 {
     public class CompareBenchmarkService(
+        IFundamentalService fundamentalService,
         IShareLifePositionRepository positionRepository,
         IDataService dataService) 
         : ICompareBenchmarkService
@@ -21,10 +22,12 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             var to = DateOnly.FromDateTime(DateTime.Today);
             var dates = DateUtils.GetDates(from, to);
 
+            var fundamentalRatings = (await fundamentalService.GetFundamentalRatingListAsync(new() { FilterType = "HighDividend" })).Items;
+
             List<string> tickerList = [
                     KnownIndexTickers.MCFTR,
                     .. (await positionRepository.GetAsync()).Select(x => x.Ticker),
-                    "NMTP", "MRKP", "HEAD", "SIBN", "TRNFP", "MRKV", "MSRS", "MRKU", "MTSS", "SFIN", "IRAO", "SBER", "AQUA", "TATNP", "LKOH", "LSNGP", "MOEX"
+                    .. fundamentalRatings.Select(x => x.Ticker)
                 ];
 
             var tickers = tickerList.Distinct().ToList();
