@@ -23,7 +23,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
             List<string> tickerList = [
                     KnownIndexTickers.MCFTR,
-                    .. (await positionRepository.GetAsync()).Select(x => x.Ticker)                    
+                    .. (await positionRepository.GetAsync()).Select(x => x.Ticker),
+                    "NMTP", "MRKP", "HEAD", "SIBN", "TRNFP", "MRKV", "MSRS", "MRKU", "MTSS", "SFIN", "IRAO", "SBER", "AQUA", "TATNP", "LKOH", "LSNGP", "MOEX"
                 ];
 
             var tickers = tickerList.Distinct().ToList();
