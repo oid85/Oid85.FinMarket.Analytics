@@ -107,8 +107,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 if (candles is null) return 0.0;
                 if (candles is []) return 0.0;
 
-                var firstCandle = candles.FindLast(x => x.Date <= DateOnly.FromDateTime(DateTime.Today));
-                var lastCandle = candles.FindLast(x => x.Date <= DateOnly.FromDateTime(DateTime.Today.AddMonths(-1)));                
+                var firstCandle = candles.FindLast(x => x.Date <= DateOnly.FromDateTime(DateTime.Today.AddMonths(-1)));
+                var lastCandle = candles.FindLast(x => x.Date <= DateOnly.FromDateTime(DateTime.Today));                
 
                 if (firstCandle is null) return 0.0;
                 if (lastCandle is null) return 0.0;
