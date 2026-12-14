@@ -583,7 +583,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                         Sector = instrument?.Sector ?? string.Empty,
                         Sum = sum.RoundTo(4),
                         Yield = yield.RoundTo(2),
-                        Url = url
+                        Url = url,
+                        ColorFill = KnownColors.White
                     });
             }
 

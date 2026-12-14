@@ -16,5 +16,6 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
         public double? Sum { get; set; } = null;
         public double? Yield { get; set; }
         public string Url { get; set; } = string.Empty;
+        public string ColorFill { get; set; } = string.Empty;
     }
 }
