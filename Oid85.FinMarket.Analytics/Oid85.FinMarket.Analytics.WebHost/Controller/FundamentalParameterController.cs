@@ -43,19 +43,6 @@ public class FundamentalParameterController(
             result => new BaseResponse<FundamentalRatingListResponse> { Result = result });
 
     /// <summary>
-    /// Получить данные по дивидендам
-    /// </summary>
-    [HttpPost("dividend/list")]
-    [ProducesResponseType(typeof(BaseResponse<DividendListResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<DividendListResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<DividendListResponse>), StatusCodes.Status500InternalServerError)]
-    public Task<IActionResult> GetDividendListAsync(
-        [FromBody] DividendListRequest request) =>
-        GetResponseAsync(
-            () => fundamentalParameterService.GetDividendListAsync(request),
-            result => new BaseResponse<DividendListResponse> { Result = result });
-
-    /// <summary>
     /// Получить рейтинг по фундаментальным данным
     /// </summary>
     [HttpPost("rating-short/list")]
@@ -67,6 +54,19 @@ public class FundamentalParameterController(
         GetResponseAsync(
             () => fundamentalParameterService.GetFundamentalRatingShortListAsync(request),
             result => new BaseResponse<FundamentalRatingShortListResponse> { Result = result });
+
+    /// <summary>
+    /// Получить данные по дивидендам
+    /// </summary>
+    [HttpPost("dividend/list")]
+    [ProducesResponseType(typeof(BaseResponse<DividendListResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<DividendListResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<DividendListResponse>), StatusCodes.Status500InternalServerError)]
+    public Task<IActionResult> GetDividendListAsync(
+        [FromBody] DividendListRequest request) =>
+        GetResponseAsync(
+            () => fundamentalParameterService.GetDividendListAsync(request),
+            result => new BaseResponse<DividendListResponse> { Result = result });
 
     /// <summary>
     /// Создать или изменить фундаментальный параметр
