@@ -550,11 +550,48 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
         public async Task<DividendListResponse> GetDividendListAsync(DividendListRequest request)
         {
-            var response = new DividendListResponse();
+            var instrumentData = (await instrumentService.GetInstrumentListAsync() ?? [])
+                .Where(x => x.Type == KnownInstrumentTypes.Share)
+                .ToDictionary(k => k.Ticker, v => v);
 
+            var tickers = instrumentData.Keys.ToList();
 
+            var candleData = await dataService.GetCandleDataAsync(tickers);
+            var priceData = candleData.ToDictionary(k => k.Key, v => v.Value.LastOrDefault()?.Close ?? 0.0);
 
-            return response;
+            var fundamentalParameters = (await storageApiClient.GetFundamentalParameterListAsync(new())).Result.FundamentalParameters
+                .Where(x => x.Period == KnownFundamentalParameterPeriods._2027)
+                .Where(x => x.Type == KnownFundamentalParameterTypes.Dividend)
+                .ToList();
+
+            List<DividendListItem> dividendListItems = [];
+
+            foreach (var ticker in tickers)
+            {
+                instrumentData.TryGetValue(ticker, out var instrument);
+                priceData.TryGetValue(ticker, out var price);
+
+                double sum = fundamentalParameters.Find(x => x.Ticker == ticker)?.Value ?? 0.0;
+                double yield = (sum / price * 100.0);
+                string url = $"https://www.dohod.ru/ik/analytics/dividend/{ticker.ToLower()}";
+
+                dividendListItems.Add(
+                    new DividendListItem
+                    {
+                        Ticker = ticker,
+                        Name = instrument?.Name ?? string.Empty,
+                        Sector = instrument?.Sector ?? string.Empty,
+                        Sum = sum.RoundTo(4),
+                        Yield = yield.RoundTo(2),
+                        Url = url
+                    });
+            }
+
+            List<DividendListItem> orderedDividendListItems = [.. dividendListItems.OrderByDescending(x => x.Yield)];
+
+            for (int i = 0; i < dividendListItems.Count; i++) orderedDividendListItems[i].Number = i + 1;
+
+            return new DividendListResponse { Items = orderedDividendListItems };
         }
     }
 }
