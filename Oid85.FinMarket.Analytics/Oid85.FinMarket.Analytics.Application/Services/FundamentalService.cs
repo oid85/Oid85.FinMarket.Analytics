@@ -564,6 +564,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 .Where(x => x.Type == KnownFundamentalParameterTypes.Dividend)
                 .ToList();
 
+            var keyRate = (await storageApiClient.GetKeyRateListAsync(new())).Result.KeyRates.OrderBy(x => x.Date).LastOrDefault()?.Value;
+
             List<DividendListItem> dividendListItems = [];
 
             foreach (var ticker in tickers)
@@ -584,7 +586,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                         Sum = sum.RoundTo(4),
                         Yield = yield.RoundTo(2),
                         Url = url,
-                        ColorFill = KnownColors.White
+                        ColorFill = keyRate is not null && yield >= keyRate * 2.0 / 3.0 ? KnownColors.LightGreen : KnownColors.White
                     });
             }
 
