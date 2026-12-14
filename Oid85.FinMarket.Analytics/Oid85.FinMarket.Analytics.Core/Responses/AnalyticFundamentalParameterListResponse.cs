@@ -2,7 +2,7 @@
 
 namespace Oid85.FinMarket.Analytics.Core.Responses
 {
-    public class GetAnalyticFundamentalParameterListResponse
+    public class AnalyticFundamentalParameterListResponse
     {
         public List<AnalyticFundamentalParameterListItem> FundamentalParameters { get; set; } = [];
     }

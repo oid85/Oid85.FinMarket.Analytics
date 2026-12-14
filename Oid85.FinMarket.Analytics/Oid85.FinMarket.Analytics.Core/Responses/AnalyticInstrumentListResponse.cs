@@ -1,11 +1,11 @@
 ﻿namespace Oid85.FinMarket.Analytics.Core.Responses
 {
-    public class GetAnalyticInstrumentListResponse
+    public class AnalyticInstrumentListResponse
     {
-        public List<GetAnalyticInstrumentListItemResponse> Instruments { get; set; }
+        public List<AnalyticInstrumentListItemResponse> Instruments { get; set; }
     }
 
-    public class GetAnalyticInstrumentListItemResponse
+    public class AnalyticInstrumentListItemResponse
     {
         public Guid Id { get; set; }
         public string Ticker { get; set; }

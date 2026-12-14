@@ -1,6 +1,6 @@
 ﻿namespace Oid85.FinMarket.Analytics.Core.Requests
 {
-    public class GetWeekDeltaRequest
+    public class WeekDeltaRequest
     {
         public int LastWeeksCount { get; set; }
     }

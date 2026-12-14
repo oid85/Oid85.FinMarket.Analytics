@@ -1,7 +1,6 @@
 ﻿namespace Oid85.FinMarket.Analytics.Core.Requests
 {
-    public class GetAnalyticFundamentalParameterListRequest
+    public class DividendListRequest
     {
-
     }
 }

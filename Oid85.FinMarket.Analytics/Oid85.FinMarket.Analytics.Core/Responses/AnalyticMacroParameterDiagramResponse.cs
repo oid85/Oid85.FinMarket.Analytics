@@ -1,6 +1,6 @@
 ﻿namespace Oid85.FinMarket.Analytics.Core.Responses
 {
-    public class GetAnalyticMacroParameterDiagramResponse
+    public class AnalyticMacroParameterDiagramResponse
     {
         public List<AnalyticMacroParameterSeries> KeyRateSeries { get; set; } = [];
         public List<AnalyticMacroParameterSeries> VvpSeries { get; set; } = [];

@@ -16,11 +16,11 @@ namespace Oid85.FinMarket.Analytics.Application.Interfaces.Services
         /// <summary>
         /// Получить список макроэкономических параметров
         /// </summary>
-        Task<GetAnalyticMacroParameterListResponse> GetAnalyticMacroParameterListAsync(GetAnalyticMacroParameterListRequest request);
+        Task<AnalyticMacroParameterListResponse> GetAnalyticMacroParameterListAsync(AnalyticMacroParameterListRequest request);
 
         /// <summary>
         /// Получить диаграммы макроэкономических параметров
         /// </summary>
-        Task<GetAnalyticMacroParameterDiagramResponse> GetAnalyticMacroParameterDiagramAsync(GetAnalyticMacroParameterDiagramRequest request);
+        Task<AnalyticMacroParameterDiagramResponse> GetAnalyticMacroParameterDiagramAsync(AnalyticMacroParameterDiagramRequest request);
     }
 }

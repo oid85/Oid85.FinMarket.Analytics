@@ -17,7 +17,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         : IWeekTrendDynamicService
     {
         /// <inheritdoc />
-        public async Task<GetWeekDeltaResponse> GetWeekDeltaAsync(GetWeekDeltaRequest request)
+        public async Task<WeekDeltaResponse> GetWeekDeltaAsync(WeekDeltaRequest request)
         {
             request.LastWeeksCount = 10;
 
@@ -43,7 +43,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             var ultimateSmootherData = await dataService.GetUltimateSmootherDataAsync(tickers);
             var weeks = DateUtils.GetWeeks(startDate, today);
 
-            var response = new GetWeekDeltaResponse
+            var response = new WeekDeltaResponse
             {
                 Weeks = [.. weeks.Select(x =>
                 new WeekDeltaHeaderItem

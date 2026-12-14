@@ -17,7 +17,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         : ITrendDynamicService
     {
         /// <inheritdoc />
-        public async Task<GetTrendDynamicResponse> GetTrendDynamicAsync(GetTrendDynamicRequest request)
+        public async Task<TrendDynamicResponse> GetTrendDynamicAsync(TrendDynamicRequest request)
         {
             request.LastDaysCount = 30;
 
@@ -43,7 +43,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             var ultimateSmootherData = await dataService.GetUltimateSmootherDataAsync(tickers);
             var dates = DateUtils.GetDates(from, to);
 
-            var response = new GetTrendDynamicResponse
+            var response = new TrendDynamicResponse
             {
                 Dates = dates,
                 Shares = await GetTrendDynamicDataAsync(shares),

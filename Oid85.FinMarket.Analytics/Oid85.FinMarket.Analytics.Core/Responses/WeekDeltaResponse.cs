@@ -1,6 +1,6 @@
 ﻿namespace Oid85.FinMarket.Analytics.Core.Responses
 {
-    public class GetWeekDeltaResponse
+    public class WeekDeltaResponse
     {
         public List<WeekDeltaHeaderItem> Weeks { get; set; } = [];
         public List<WeekDeltaData> Indexes { get; set; } = [];

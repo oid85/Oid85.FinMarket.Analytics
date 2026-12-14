@@ -29,7 +29,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         }
 
         /// <inheritdoc />
-        public async Task<GetAnalyticMacroParameterListResponse> GetAnalyticMacroParameterListAsync(GetAnalyticMacroParameterListRequest request)
+        public async Task<AnalyticMacroParameterListResponse> GetAnalyticMacroParameterListAsync(AnalyticMacroParameterListRequest request)
         {
             var consumerPriceIndexChanges = (await storageApiClient.GetConsumerPriceIndexChangeListAsync(new())).Result.ConsumerPriceIndexChanges.OrderBy(x => x.Date).ToList();
             var monetaryAggregates = (await storageApiClient.GetMonetaryAggregateListAsync(new())).Result.MonetaryAggregates.OrderBy(x => x.Date).ToList();
@@ -40,11 +40,11 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             var rgbiIndexCandles = (await storageApiClient.GetCandleListAsync(new GetCandleListRequest { Ticker = KnownIndexTickers.RGBI, From = from, To = to })).Result.Candles.OrderBy(x => x.Date).ToList();
             var dates = DateUtils.GetMonthDates(from, to);
 
-            var macroParameterItems = new List<GetAnalyticMacroParameterItemListResponse>();
+            var macroParameterItems = new List<AnalyticMacroParameterItemListResponse>();
 
             foreach (var date in dates)
             {
-                var macroParameterItem = new GetAnalyticMacroParameterItemListResponse
+                var macroParameterItem = new AnalyticMacroParameterItemListResponse
                 {
                     Date = date
                 };
@@ -122,7 +122,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 macroParameterItems.Add(macroParameterItem);
             }
 
-            var response = new GetAnalyticMacroParameterListResponse
+            var response = new AnalyticMacroParameterListResponse
             {
                 MacroParameters = [.. macroParameterItems.OrderByDescending(x => x.Date)]
             };
@@ -131,7 +131,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         }
 
         /// <inheritdoc />
-        public async Task<GetAnalyticMacroParameterDiagramResponse> GetAnalyticMacroParameterDiagramAsync(GetAnalyticMacroParameterDiagramRequest request)
+        public async Task<AnalyticMacroParameterDiagramResponse> GetAnalyticMacroParameterDiagramAsync(AnalyticMacroParameterDiagramRequest request)
         {            
             var dates = DateUtils.GetMonthDates(
                 DateOnly.FromDateTime(DateTime.Today.AddYears(-5)),
@@ -178,7 +178,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             };
         }
 
-        private static double GetConsumerPriceIndexYearChange(GetAnalyticMacroParameterItemListResponse macroParameterItem, List<GetAnalyticMacroParameterItemListResponse> macroParameterItems)
+        private static double GetConsumerPriceIndexYearChange(AnalyticMacroParameterItemListResponse macroParameterItem, List<AnalyticMacroParameterItemListResponse> macroParameterItems)
         {
             double result = 1.0;
 

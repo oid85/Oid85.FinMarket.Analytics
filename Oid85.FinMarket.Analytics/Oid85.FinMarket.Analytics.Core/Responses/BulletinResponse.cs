@@ -1,6 +1,6 @@
 ﻿namespace Oid85.FinMarket.Analytics.Core.Responses
 {
-    public class GetBulletinResponse
+    public class BulletinResponse
     {
     }
 }

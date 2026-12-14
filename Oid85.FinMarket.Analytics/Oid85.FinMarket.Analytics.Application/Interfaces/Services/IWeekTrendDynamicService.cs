@@ -11,6 +11,6 @@ namespace Oid85.FinMarket.Analytics.Application.Interfaces.Services
         /// <summary>
         /// Изменение цены по неделям
         /// </summary>
-        Task<GetWeekDeltaResponse> GetWeekDeltaAsync(GetWeekDeltaRequest request);
+        Task<WeekDeltaResponse> GetWeekDeltaAsync(WeekDeltaRequest request);
     }
 }

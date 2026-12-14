@@ -1,6 +1,6 @@
 ﻿namespace Oid85.FinMarket.Analytics.Core.Responses
 {
-    public class GetTrendDynamicResponse
+    public class TrendDynamicResponse
     {
         public List<DateOnly> Dates { get; set; } = [];
         public List<TrendDynamicData> Indexes { get; set; } = [];

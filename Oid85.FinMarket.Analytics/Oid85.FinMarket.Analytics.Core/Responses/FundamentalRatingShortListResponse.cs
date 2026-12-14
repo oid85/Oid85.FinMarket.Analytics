@@ -1,6 +1,6 @@
 ﻿namespace Oid85.FinMarket.Analytics.Core.Responses
 {
-    public class GetFundamentalRatingShortListResponse
+    public class FundamentalRatingShortListResponse
     {
         public List<FundamentalRatingShortListItem> Items { get; set; } = [];
     }

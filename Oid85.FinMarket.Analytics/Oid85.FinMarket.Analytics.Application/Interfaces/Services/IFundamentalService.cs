@@ -21,26 +21,31 @@ namespace Oid85.FinMarket.Analytics.Application.Interfaces.Services
         /// <summary>
         /// Получить список фундаментальных параметров
         /// </summary>
-        Task<GetAnalyticFundamentalParameterListResponse> GetFundamentalParameterListAsync(GetAnalyticFundamentalParameterListRequest request);
+        Task<AnalyticFundamentalParameterListResponse> GetFundamentalParameterListAsync(AnalyticFundamentalParameterListRequest request);
 
         /// <summary>
         /// Получить фундаментальные параметры по сектору
         /// </summary>
-        Task<GetFundamentalBySectorResponse> GetFundamentalBySectorAsync(GetFundamentalBySectorRequest request);
+        Task<FundamentalBySectorResponse> GetFundamentalBySectorAsync(FundamentalBySectorRequest request);
 
         /// <summary>
         /// Получить фундаментальные параметры по компании
         /// </summary>
-        Task<GetFundamentalByCompanyResponse> GetFundamentalByCompanyAsync(GetFundamentalByCompanyRequest request);
+        Task<FundamentalByCompanyResponse> GetFundamentalByCompanyAsync(FundamentalByCompanyRequest request);
 
         /// <summary>
         /// Получить рейтинг по фундаментальным данным
         /// </summary>
-        Task<GetFundamentalRatingListResponse> GetFundamentalRatingListAsync(GetFundamentalRatingListRequest request);
+        Task<FundamentalRatingListResponse> GetFundamentalRatingListAsync(FundamentalRatingListRequest request);
 
         /// <summary>
         /// Получить рейтинг по фундаментальным данным
         /// </summary>
-        Task<GetFundamentalRatingShortListResponse> GetFundamentalRatingShortListAsync(GetFundamentalRatingShortListRequest request);
+        Task<FundamentalRatingShortListResponse> GetFundamentalRatingShortListAsync(FundamentalRatingShortListRequest request);
+
+        /// <summary>
+        /// Получить данные по дивидендам
+        /// </summary>
+        Task<DividendListResponse> GetDividendListAsync(DividendListRequest request);
     }
 }

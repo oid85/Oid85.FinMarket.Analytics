@@ -20,12 +20,12 @@ public class TrendController(
     /// Получить анализ динамики трендов
     /// </summary>
     [HttpPost("dynamic")]
-    [ProducesResponseType(typeof(BaseResponse<GetTrendDynamicResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<GetTrendDynamicResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<GetTrendDynamicResponse>), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(BaseResponse<TrendDynamicResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<TrendDynamicResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<TrendDynamicResponse>), StatusCodes.Status500InternalServerError)]
     public Task<IActionResult> GetTrendDynamicAsync(
-        [FromBody] GetTrendDynamicRequest request) =>
+        [FromBody] TrendDynamicRequest request) =>
         GetResponseAsync(
             () => trendDynamicService.GetTrendDynamicAsync(request),
-            result => new BaseResponse<GetTrendDynamicResponse> { Result = result });
+            result => new BaseResponse<TrendDynamicResponse> { Result = result });
 }

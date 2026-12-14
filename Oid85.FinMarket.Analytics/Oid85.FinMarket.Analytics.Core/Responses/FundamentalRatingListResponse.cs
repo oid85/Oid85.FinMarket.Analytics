@@ -2,7 +2,7 @@
 
 namespace Oid85.FinMarket.Analytics.Core.Responses
 {
-    public class GetFundamentalRatingListResponse
+    public class FundamentalRatingListResponse
     {
         public List<FundamentalRating> Items { get; set; } = [];
         public string TickerList { get; set; } = string.Empty;

@@ -17,7 +17,7 @@ namespace Oid85.FinMarket.Analytics.Application.Interfaces.Services
         /// <summary>
         /// Получить список инструментов
         /// </summary>
-        Task<GetAnalyticInstrumentListResponse> GetAnalyticInstrumentListAsync(GetAnalyticInstrumentListRequest request);
+        Task<AnalyticInstrumentListResponse> GetAnalyticInstrumentListAsync(AnalyticInstrumentListRequest request);
 
         /// <summary>
         /// Получить инструменты с хранилища
@@ -37,7 +37,7 @@ namespace Oid85.FinMarket.Analytics.Application.Interfaces.Services
         /// <summary>
         /// Получить список секторов
         /// </summary>
-        Task<GetSectorListResponse> GetSectorListAsync(GetSectorListRequest request);
+        Task<SectorListResponse> GetSectorListAsync(SectorListRequest request);
 
         /// <summary>
         /// Получить цены инструментов по тикеру

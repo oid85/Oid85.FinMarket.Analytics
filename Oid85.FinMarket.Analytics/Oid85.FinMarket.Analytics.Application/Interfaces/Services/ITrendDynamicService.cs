@@ -11,6 +11,6 @@ namespace Oid85.FinMarket.Analytics.Application.Interfaces.Services
         /// <summary>
         /// Динамика трендов
         /// </summary>
-        Task<GetTrendDynamicResponse> GetTrendDynamicAsync(GetTrendDynamicRequest request);
+        Task<TrendDynamicResponse> GetTrendDynamicAsync(TrendDynamicRequest request);
     }
 }

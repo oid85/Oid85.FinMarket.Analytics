@@ -1,6 +1,6 @@
 ﻿namespace Oid85.FinMarket.Analytics.Core.Responses
 {
-    public class GetTrendAggregateDiagramResponse
+    public class TrendAggregateDiagramResponse
     {
         public List<TrendAggregateSeries> Series { get; set; } = [];
     }

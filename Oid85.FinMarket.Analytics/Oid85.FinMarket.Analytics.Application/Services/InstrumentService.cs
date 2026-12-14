@@ -53,14 +53,14 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         }
 
         /// <inheritdoc />
-        public async Task<GetAnalyticInstrumentListResponse> GetAnalyticInstrumentListAsync(GetAnalyticInstrumentListRequest request)
+        public async Task<AnalyticInstrumentListResponse> GetAnalyticInstrumentListAsync(AnalyticInstrumentListRequest request)
         {
             var instruments = (await instrumentRepository.GetInstrumentsAsync()) ?? [];
 
-            var items = new List<GetAnalyticInstrumentListItemResponse>();
+            var items = new List<AnalyticInstrumentListItemResponse>();
 
             foreach (var instrument in instruments)
-                items.Add(new GetAnalyticInstrumentListItemResponse
+                items.Add(new AnalyticInstrumentListItemResponse
                 {
                     Id = instrument.Id,
                     Ticker = instrument.Ticker,
@@ -69,7 +69,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                     Type = instrument.Type
                 });
 
-            var response = new GetAnalyticInstrumentListResponse()
+            var response = new AnalyticInstrumentListResponse()
             {
                 Instruments = [.. items.OrderBy(x => x.Ticker)]
             };
@@ -134,7 +134,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         }
 
         /// <inheritdoc />
-        public async Task<GetSectorListResponse> GetSectorListAsync(GetSectorListRequest request)
+        public async Task<SectorListResponse> GetSectorListAsync(SectorListRequest request)
         {
             var analyticInstruments = (await instrumentRepository.GetInstrumentsAsync()) ?? [];
 
@@ -147,7 +147,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 .OrderBy(x => x)
                 .ToList();
 
-            return new GetSectorListResponse { Sectors = sectors };
+            return new SectorListResponse { Sectors = sectors };
         }
 
         /// <inheritdoc />

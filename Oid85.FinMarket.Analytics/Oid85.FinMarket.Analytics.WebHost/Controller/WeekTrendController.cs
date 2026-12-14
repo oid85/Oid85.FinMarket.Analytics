@@ -20,12 +20,12 @@ public class WeekTrendController(
     /// Получить изменения цены по неделям
     /// </summary>
     [HttpPost("delta")]
-    [ProducesResponseType(typeof(BaseResponse<GetWeekDeltaResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<GetWeekDeltaResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<GetWeekDeltaResponse>), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(BaseResponse<WeekDeltaResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<WeekDeltaResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<WeekDeltaResponse>), StatusCodes.Status500InternalServerError)]
     public Task<IActionResult> GetWeekDeltaAsync(
-        [FromBody] GetWeekDeltaRequest request) =>
+        [FromBody] WeekDeltaRequest request) =>
         GetResponseAsync(
             () => trendDynamicService.GetWeekDeltaAsync(request),
-            result => new BaseResponse<GetWeekDeltaResponse> { Result = result });
+            result => new BaseResponse<WeekDeltaResponse> { Result = result });
 }

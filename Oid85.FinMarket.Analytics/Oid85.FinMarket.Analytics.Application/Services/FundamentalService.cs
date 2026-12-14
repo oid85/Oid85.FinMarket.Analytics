@@ -128,7 +128,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         }
 
         /// <inheritdoc />
-        public async Task<GetAnalyticFundamentalParameterListResponse> GetFundamentalParameterListAsync(GetAnalyticFundamentalParameterListRequest request)
+        public async Task<AnalyticFundamentalParameterListResponse> GetFundamentalParameterListAsync(AnalyticFundamentalParameterListRequest request)
         {
             List<string> periods = [.. (await parameterRepository.GetParameterValueAsync(KnownParameters.Periods))!.Split(';')];
             var instruments = (await instrumentService.GetAnalyticInstrumentListAsync(new())).Instruments.Where(x => x.Type == KnownInstrumentTypes.Share).OrderBy(x => x.Ticker).ToList();
@@ -188,7 +188,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 items.Add(item);
             }
 
-            var response = new GetAnalyticFundamentalParameterListResponse { FundamentalParameters = [.. items.OrderByDescending(x => x.Score?.Score.Value)] };
+            var response = new AnalyticFundamentalParameterListResponse { FundamentalParameters = [.. items.OrderByDescending(x => x.Score?.Score.Value)] };
 
             int number = 1; foreach (var item in response.FundamentalParameters) item.Number = number++;
 
@@ -196,7 +196,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         }
 
         /// <inheritdoc />
-        public async Task<GetFundamentalBySectorResponse> GetFundamentalBySectorAsync(GetFundamentalBySectorRequest request)
+        public async Task<FundamentalBySectorResponse> GetFundamentalBySectorAsync(FundamentalBySectorRequest request)
         {
             List<string> periods = [.. (await parameterRepository.GetParameterValueAsync(KnownParameters.Periods))!.Split(';')];
             var fundamentalParameters = (await storageApiClient.GetFundamentalParameterListAsync(new())).Result.FundamentalParameters;
@@ -205,7 +205,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             var tickers = fundamentalRatings.Select(x => x.Ticker).ToList();
             var priceData = await dataService.GetClosePriceDataAsync(tickers);
 
-            var response = new GetFundamentalBySectorResponse { Sector = request.Sector };
+            var response = new FundamentalBySectorResponse { Sector = request.Sector };
 
             foreach (var ticker in tickers)
             {
@@ -282,7 +282,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         }
 
         /// <inheritdoc />
-        public async Task<GetFundamentalByCompanyResponse> GetFundamentalByCompanyAsync(GetFundamentalByCompanyRequest request)
+        public async Task<FundamentalByCompanyResponse> GetFundamentalByCompanyAsync(FundamentalByCompanyRequest request)
         {
             var instruments = (await instrumentRepository.GetInstrumentsAsync() ?? []).Where(x => x.Type == KnownInstrumentTypes.Share).OrderBy(x => x.Ticker).ToList();
             var tickers = instruments.Select(x => x.Ticker).ToList();
@@ -308,7 +308,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             double lastCandlePrice = candles.Last().Close;
             double fallingFromMax = (-1 * (maxPrice - lastCandlePrice) / maxPrice * 100.0).RoundTo(2);           
 
-            var response = new GetFundamentalByCompanyResponse
+            var response = new FundamentalByCompanyResponse
             {
                 Ticker = instrument.Ticker,
                 Name = instrument.Name,
@@ -381,7 +381,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         }
 
         /// <inheritdoc />
-        public async Task<GetFundamentalRatingListResponse> GetFundamentalRatingListAsync(GetFundamentalRatingListRequest request)
+        public async Task<FundamentalRatingListResponse> GetFundamentalRatingListAsync(FundamentalRatingListRequest request)
         {
             var instruments = (await instrumentRepository.GetInstrumentsAsync() ?? [])
                 .Where(x => x.Type == KnownInstrumentTypes.Share)
@@ -451,7 +451,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                     filteredItems = [.. items.Where(x => IsGrowingNetProfit(x.Score))];
             }
 
-            var response = new GetFundamentalRatingListResponse { Items = [.. filteredItems.OrderByDescending(x => x.Score?.Score.Value)] };
+            var response = new FundamentalRatingListResponse { Items = [.. filteredItems.OrderByDescending(x => x.Score?.Score.Value)] };
 
             int number = 1; foreach (var item in response.Items) item.Number = number++;
 
@@ -513,11 +513,11 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         }
 
         /// <inheritdoc />
-        public async Task<GetFundamentalRatingShortListResponse> GetFundamentalRatingShortListAsync(GetFundamentalRatingShortListRequest request)
+        public async Task<FundamentalRatingShortListResponse> GetFundamentalRatingShortListAsync(FundamentalRatingShortListRequest request)
         {
             var response = await GetFundamentalRatingListAsync(new());
 
-            return new GetFundamentalRatingShortListResponse
+            return new FundamentalRatingShortListResponse
             {
                 Items = [.. response
                 .Items
@@ -546,6 +546,15 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             }
 
             return result;
+        }
+
+        public async Task<DividendListResponse> GetDividendListAsync(DividendListRequest request)
+        {
+            var response = new DividendListResponse();
+
+
+
+            return response;
         }
     }
 }

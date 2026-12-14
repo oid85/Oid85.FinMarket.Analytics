@@ -1,6 +1,7 @@
 ﻿namespace Oid85.FinMarket.Analytics.Core.Requests
 {
-    public class GetAnalyticMacroParameterListRequest
+    public class AnalyticFundamentalParameterListRequest
     {
+
     }
 }

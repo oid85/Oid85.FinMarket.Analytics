@@ -33,25 +33,25 @@ public class MacroParameterController(
     /// Получить макро параметры (таблица)
     /// </summary>
     [HttpPost("list")]
-    [ProducesResponseType(typeof(BaseResponse<GetAnalyticMacroParameterListResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<GetAnalyticMacroParameterListResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<GetAnalyticMacroParameterListResponse>), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(BaseResponse<AnalyticMacroParameterListResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<AnalyticMacroParameterListResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<AnalyticMacroParameterListResponse>), StatusCodes.Status500InternalServerError)]
     public Task<IActionResult> GetAnalyticMacroParameterListAsync(
-        [FromBody] GetAnalyticMacroParameterListRequest request) =>
+        [FromBody] AnalyticMacroParameterListRequest request) =>
         GetResponseAsync(
             () => macroParameterService.GetAnalyticMacroParameterListAsync(request),
-            result => new BaseResponse<GetAnalyticMacroParameterListResponse> { Result = result });
+            result => new BaseResponse<AnalyticMacroParameterListResponse> { Result = result });
 
     /// <summary>
     /// Получить макро параметры (диаграммы)
     /// </summary>
     [HttpPost("diagram")]
-    [ProducesResponseType(typeof(BaseResponse<GetAnalyticMacroParameterDiagramResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<GetAnalyticMacroParameterDiagramResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<GetAnalyticMacroParameterDiagramResponse>), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(BaseResponse<AnalyticMacroParameterDiagramResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<AnalyticMacroParameterDiagramResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<AnalyticMacroParameterDiagramResponse>), StatusCodes.Status500InternalServerError)]
     public Task<IActionResult> GetAnalyticMacroParameterDiagramAsync(
-        [FromBody] GetAnalyticMacroParameterDiagramRequest request) =>
+        [FromBody] AnalyticMacroParameterDiagramRequest request) =>
         GetResponseAsync(
             () => macroParameterService.GetAnalyticMacroParameterDiagramAsync(request),
-            result => new BaseResponse<GetAnalyticMacroParameterDiagramResponse> { Result = result });
+            result => new BaseResponse<AnalyticMacroParameterDiagramResponse> { Result = result });
 }

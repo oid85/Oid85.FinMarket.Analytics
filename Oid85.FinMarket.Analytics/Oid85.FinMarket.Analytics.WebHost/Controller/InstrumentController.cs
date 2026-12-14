@@ -20,27 +20,27 @@ public class InstrumentController(
     /// Получить список инструментов
     /// </summary>
     [HttpPost("list")]
-    [ProducesResponseType(typeof(BaseResponse<GetAnalyticInstrumentListResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<GetAnalyticInstrumentListResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<GetAnalyticInstrumentListResponse>), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(BaseResponse<AnalyticInstrumentListResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<AnalyticInstrumentListResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<AnalyticInstrumentListResponse>), StatusCodes.Status500InternalServerError)]
     public Task<IActionResult> GetAnalyticInstrumentListAsync(
-        [FromBody] GetAnalyticInstrumentListRequest request) =>
+        [FromBody] AnalyticInstrumentListRequest request) =>
         GetResponseAsync(
             () => instrumentService.GetAnalyticInstrumentListAsync(request),
-            result => new BaseResponse<GetAnalyticInstrumentListResponse> { Result = result });
+            result => new BaseResponse<AnalyticInstrumentListResponse> { Result = result });
 
     /// <summary>
     /// Получить список секторов
     /// </summary>
     [HttpPost("sectors/list")]
-    [ProducesResponseType(typeof(BaseResponse<GetSectorListResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<GetSectorListResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<GetSectorListResponse>), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(BaseResponse<SectorListResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<SectorListResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<SectorListResponse>), StatusCodes.Status500InternalServerError)]
     public Task<IActionResult> GetSectorListAsync(
-        [FromBody] GetSectorListRequest request) =>
+        [FromBody] SectorListRequest request) =>
         GetResponseAsync(
             () => instrumentService.GetSectorListAsync(request),
-            result => new BaseResponse<GetSectorListResponse> { Result = result });
+            result => new BaseResponse<SectorListResponse> { Result = result });
 
     /// <summary>
     /// Синхронизировать инструменты со Storage

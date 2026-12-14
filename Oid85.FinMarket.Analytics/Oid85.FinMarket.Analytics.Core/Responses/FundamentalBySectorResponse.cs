@@ -2,7 +2,7 @@
 
 namespace Oid85.FinMarket.Analytics.Core.Responses
 {
-    public class GetFundamentalBySectorResponse
+    public class FundamentalBySectorResponse
     {
         public string Sector { get; set; } = string.Empty;
         public List<FundamentalBySectorItem> PriceDiagram { get; set; } = [];

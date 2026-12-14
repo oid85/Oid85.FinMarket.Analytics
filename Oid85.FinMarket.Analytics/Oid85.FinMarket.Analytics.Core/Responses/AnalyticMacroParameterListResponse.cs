@@ -1,11 +1,11 @@
 ﻿namespace Oid85.FinMarket.Analytics.Core.Responses
 {
-    public class GetAnalyticMacroParameterListResponse
+    public class AnalyticMacroParameterListResponse
     {
-        public List<GetAnalyticMacroParameterItemListResponse> MacroParameters { get; set; }
+        public List<AnalyticMacroParameterItemListResponse> MacroParameters { get; set; }
     }
 
-    public class GetAnalyticMacroParameterItemListResponse
+    public class AnalyticMacroParameterItemListResponse
     {
         public DateOnly Date { get; set; }
         public double? MoexIndex { get; set; }

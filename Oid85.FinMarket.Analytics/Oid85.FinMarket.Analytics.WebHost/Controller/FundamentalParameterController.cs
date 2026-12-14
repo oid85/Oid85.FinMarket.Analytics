@@ -20,40 +20,53 @@ public class FundamentalParameterController(
     /// Получить фундаментальные параметры
     /// </summary>
     [HttpPost("list")]
-    [ProducesResponseType(typeof(BaseResponse<GetAnalyticFundamentalParameterListResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<GetAnalyticFundamentalParameterListResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<GetAnalyticFundamentalParameterListResponse>), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(BaseResponse<AnalyticFundamentalParameterListResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<AnalyticFundamentalParameterListResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<AnalyticFundamentalParameterListResponse>), StatusCodes.Status500InternalServerError)]
     public Task<IActionResult> GetAnalyticFundamentalParameterListAsync(
-        [FromBody] GetAnalyticFundamentalParameterListRequest request) =>
+        [FromBody] AnalyticFundamentalParameterListRequest request) =>
         GetResponseAsync(
             () => fundamentalParameterService.GetFundamentalParameterListAsync(request),
-            result => new BaseResponse<GetAnalyticFundamentalParameterListResponse> { Result = result });
+            result => new BaseResponse<AnalyticFundamentalParameterListResponse> { Result = result });
 
     /// <summary>
     /// Получить рейтинг по фундаментальным данным
     /// </summary>
     [HttpPost("rating/list")]
-    [ProducesResponseType(typeof(BaseResponse<GetFundamentalRatingListResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<GetFundamentalRatingListResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<GetFundamentalRatingListResponse>), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(BaseResponse<FundamentalRatingListResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<FundamentalRatingListResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<FundamentalRatingListResponse>), StatusCodes.Status500InternalServerError)]
     public Task<IActionResult> GetAnalyticFundamentalRatingListAsync(
-        [FromBody] GetFundamentalRatingListRequest request) =>
+        [FromBody] FundamentalRatingListRequest request) =>
         GetResponseAsync(
             () => fundamentalParameterService.GetFundamentalRatingListAsync(request),
-            result => new BaseResponse<GetFundamentalRatingListResponse> { Result = result });
+            result => new BaseResponse<FundamentalRatingListResponse> { Result = result });
+
+    /// <summary>
+    /// Получить данные по дивидендам
+    /// </summary>
+    [HttpPost("dividend/list")]
+    [ProducesResponseType(typeof(BaseResponse<DividendListResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<DividendListResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<DividendListResponse>), StatusCodes.Status500InternalServerError)]
+    public Task<IActionResult> GetDividendListAsync(
+        [FromBody] DividendListRequest request) =>
+        GetResponseAsync(
+            () => fundamentalParameterService.GetDividendListAsync(request),
+            result => new BaseResponse<DividendListResponse> { Result = result });
 
     /// <summary>
     /// Получить рейтинг по фундаментальным данным
     /// </summary>
     [HttpPost("rating-short/list")]
-    [ProducesResponseType(typeof(BaseResponse<GetFundamentalRatingShortListResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<GetFundamentalRatingShortListResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<GetFundamentalRatingShortListResponse>), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(BaseResponse<FundamentalRatingShortListResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<FundamentalRatingShortListResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<FundamentalRatingShortListResponse>), StatusCodes.Status500InternalServerError)]
     public Task<IActionResult> GetAnalyticFundamentalRatingShortListAsync(
-        [FromBody] GetFundamentalRatingShortListRequest request) =>
+        [FromBody] FundamentalRatingShortListRequest request) =>
         GetResponseAsync(
             () => fundamentalParameterService.GetFundamentalRatingShortListAsync(request),
-            result => new BaseResponse<GetFundamentalRatingShortListResponse> { Result = result });
+            result => new BaseResponse<FundamentalRatingShortListResponse> { Result = result });
 
     /// <summary>
     /// Создать или изменить фундаментальный параметр
@@ -85,25 +98,25 @@ public class FundamentalParameterController(
     /// Получить фундаментальные параметры по сектору
     /// </summary>
     [HttpPost("sector")]
-    [ProducesResponseType(typeof(BaseResponse<GetFundamentalBySectorResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<GetFundamentalBySectorResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<GetFundamentalBySectorResponse>), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(BaseResponse<FundamentalBySectorResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<FundamentalBySectorResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<FundamentalBySectorResponse>), StatusCodes.Status500InternalServerError)]
     public Task<IActionResult> GetFundamentalBySectorAsync(
-        [FromBody] GetFundamentalBySectorRequest request) =>
+        [FromBody] FundamentalBySectorRequest request) =>
         GetResponseAsync(
             () => fundamentalParameterService.GetFundamentalBySectorAsync(request),
-            result => new BaseResponse<GetFundamentalBySectorResponse> { Result = result });
+            result => new BaseResponse<FundamentalBySectorResponse> { Result = result });
 
     /// <summary>
     /// Получить фундаментальные параметры по компании
     /// </summary>
     [HttpPost("company")]
-    [ProducesResponseType(typeof(BaseResponse<GetFundamentalByCompanyResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(BaseResponse<GetFundamentalByCompanyResponse>), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(BaseResponse<GetFundamentalByCompanyResponse>), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(BaseResponse<FundamentalByCompanyResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<FundamentalByCompanyResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<FundamentalByCompanyResponse>), StatusCodes.Status500InternalServerError)]
     public Task<IActionResult> GetFundamentalByCompanyAsync(
-        [FromBody] GetFundamentalByCompanyRequest request) =>
+        [FromBody] FundamentalByCompanyRequest request) =>
         GetResponseAsync(
             () => fundamentalParameterService.GetFundamentalByCompanyAsync(request),
-            result => new BaseResponse<GetFundamentalByCompanyResponse> { Result = result });
+            result => new BaseResponse<FundamentalByCompanyResponse> { Result = result });
 }

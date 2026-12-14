@@ -1,18 +1,18 @@
 ﻿namespace Oid85.FinMarket.Analytics.Core.Responses
 {
-    public class GetCompareTrendResponse
+    public class CompareTrendResponse
     {
-        public List<GetCompareTrendSeriesResponse> Series { get; set; } = [];
+        public List<CompareTrendSeriesResponse> Series { get; set; } = [];
     }
 
-    public class GetCompareTrendSeriesResponse
+    public class CompareTrendSeriesResponse
     {
         public string Name { get; set; } = string.Empty;
         public string Color { get; set; } = string.Empty;
-        public List<GetCompareTrendSeriesItemResponse> Data { get; set; } = [];
+        public List<CompareTrendSeriesItemResponse> Data { get; set; } = [];
     }
 
-    public class GetCompareTrendSeriesItemResponse
+    public class CompareTrendSeriesItemResponse
     {
         public DateOnly Date { get; set; }
         public double? Value { get; set; } = null;
