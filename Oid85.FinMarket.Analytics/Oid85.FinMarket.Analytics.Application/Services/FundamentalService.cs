@@ -81,6 +81,35 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                     return new CreateOrUpdateAnalyticFundamentalParameterResponse();
                 }
 
+                else if (request.Value.Contains('+'))
+                {
+                    var parts = request.Value.Split('+');
+
+                    double sum = 0.0;
+
+                    for (int i = 0; i < parts.Length; i++)
+                    {
+                        string part = parts[i].Replace(" ", "").Trim();
+
+                        if (string.IsNullOrEmpty(part)) continue;
+
+                        sum += StringUtils.ToDouble(part);
+                    }
+
+                    createOrUpdateFundamentalParameterRequest.FundamentalParameters.Add(
+                        new CreateOrUpdateFundamentalParameterItemRequest
+                        {
+                            Ticker = request.Ticker,
+                            Type = request.Type,
+                            Period = request.Period,
+                            Value = sum,
+                            ExtData = request.ExtData ?? string.Empty
+                        });
+
+                    await storageApiClient.CreateOrUpdateFundamentalParameterAsync(createOrUpdateFundamentalParameterRequest);
+                    return new CreateOrUpdateAnalyticFundamentalParameterResponse();
+                }
+
                 else
                     createOrUpdateFundamentalParameterRequest.FundamentalParameters.Add(
                         new CreateOrUpdateFundamentalParameterItemRequest
