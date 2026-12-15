@@ -140,9 +140,9 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
                 foreach (var period in periods)
                 {
-                    var periodCandles = candles?.Where(x => x.Date.Year == int.Parse(period))?.ToList() ?? [];
-
-                    var price = periodCandles?.LastOrDefault()?.Close.RoundTo(4);
+                    var periodCandles = candles.Where(x => x.Date.Year == int.Parse(period))?.ToList() ?? [];
+                    var date = DateOnly.FromDateTime(new DateTime(int.Parse(period), 12, 31));
+                    var price = candles.FindLast(x => x.Date <= date)?.Close.RoundTo(4) ?? 0.0;
 
                     var fundamentalParametersByPeriod = fundamentalParametersByTicker.Where(x => x.Period == period).ToList();
 
