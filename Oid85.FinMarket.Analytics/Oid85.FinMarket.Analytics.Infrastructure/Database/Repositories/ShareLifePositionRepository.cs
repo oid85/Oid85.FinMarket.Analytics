@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Xml.Linq;
+using Google.Protobuf.WellKnownTypes;
+using Microsoft.EntityFrameworkCore;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Repositories;
 using Oid85.FinMarket.Analytics.Core.Models;
 using Oid85.FinMarket.Analytics.Infrastructure.Database.Entities;
@@ -57,6 +59,18 @@ namespace Oid85.FinMarket.Analytics.Infrastructure.Database.Repositories
             await using var context = await contextFactory.CreateDbContextAsync();
 
             await context.ShareLifePositionEntities.ExecuteDeleteAsync();
+            await context.SaveChangesAsync();
+        }
+
+        public async Task UpdateSizeAsync(string ticker, int size)
+        {
+            await using var context = await contextFactory.CreateDbContextAsync();
+
+            await context.ShareLifePositionEntities
+                .Where(x => x.Ticker == ticker)
+                .ExecuteUpdateAsync(x => x
+                        .SetProperty(entity => entity.Size, size));
+
             await context.SaveChangesAsync();
         }
     }

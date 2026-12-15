@@ -595,7 +595,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
             var keyRate = (await storageApiClient.GetKeyRateListAsync(new())).Result.KeyRates.OrderBy(x => x.Date).LastOrDefault()?.Value;
 
-            List<DividendListItem> dividendListItems = [];
+            List<DividendListItem> dividendListItems = [];            
 
             foreach (var ticker in tickers)
             {
@@ -615,15 +615,35 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                         Sum = sum.RoundTo(4),
                         Yield = yield.RoundTo(2),
                         Url = url,
-                        ColorFill = keyRate is not null && yield >= keyRate * 2.0 / 3.0 ? KnownColors.LightGreen : KnownColors.White
+                        ColorFill = GetColor(yield, keyRate)
                     });
             }
 
-            List<DividendListItem> orderedDividendListItems = [.. dividendListItems.OrderByDescending(x => x.Yield)];
+            List<DividendListItem> orderedDividendListItems = [
+                    .. dividendListItems.Where(x => x.ColorFill == KnownColors.LightGreen).OrderByDescending(x => x.Yield),
+                    .. dividendListItems.Where(x => x.ColorFill == KnownColors.LightYellow).OrderByDescending(x => x.Yield),
+                    .. dividendListItems.Where(x => x.ColorFill == KnownColors.White).OrderBy(x => x.Ticker)
+                ];
 
             for (int i = 0; i < dividendListItems.Count; i++) orderedDividendListItems[i].Number = i + 1;
 
             return new DividendListResponse { Items = orderedDividendListItems };
+
+            static string GetColor(double yield, double? keyRate)
+            {
+                double coef = 2.0 / 3.0;
+
+                if (!keyRate.HasValue) 
+                    return KnownColors.White;                
+
+                if (yield >= keyRate.Value * coef) 
+                    return KnownColors.LightGreen;
+
+                if (yield > 0.0 && yield < keyRate.Value * coef) 
+                    return KnownColors.LightYellow;
+
+                return KnownColors.White;
+            }
         }
     }
 }

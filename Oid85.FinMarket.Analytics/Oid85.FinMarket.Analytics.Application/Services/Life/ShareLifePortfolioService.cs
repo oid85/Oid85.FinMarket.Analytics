@@ -2,6 +2,7 @@
 using Oid85.FinMarket.Analytics.Application.Interfaces.ApiClients;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Repositories;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
+using Oid85.FinMarket.Analytics.Application.Interfaces.Services.Life;
 using Oid85.FinMarket.Analytics.Common.KnownConstants;
 using Oid85.FinMarket.Analytics.Common.Utils;
 using Oid85.FinMarket.Analytics.Core.Models;
@@ -283,6 +284,12 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             await positionRepository.DeleteAsync();
             await positionRepository.AddAsync(models);
 
+            return new();
+        }
+
+        public async Task<LifePortfolioUpdateSizeResponse> UpdateSizeAsync(LifePortfolioUpdateSizeRequest request)
+        {
+            await positionRepository.UpdateSizeAsync(request.Ticker, request.Size);
             return new();
         }
     }

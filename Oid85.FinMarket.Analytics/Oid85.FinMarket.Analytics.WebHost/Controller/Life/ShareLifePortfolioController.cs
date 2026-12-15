@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
+using Oid85.FinMarket.Analytics.Application.Interfaces.Services.Life;
 using Oid85.FinMarket.Analytics.Core;
 using Oid85.FinMarket.Analytics.Core.Requests;
 using Oid85.FinMarket.Analytics.Core.Responses;
@@ -23,11 +23,24 @@ public class ShareLifePortfolioController(
     [ProducesResponseType(typeof(BaseResponse<LifePortfolioResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(BaseResponse<LifePortfolioResponse>), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(BaseResponse<LifePortfolioResponse>), StatusCodes.Status500InternalServerError)]
-    public Task<IActionResult> ShareLifePortfolioAsync(
+    public Task<IActionResult> GetPositionListAsync(
         [FromBody] LifePortfolioRequest request) =>
         GetResponseAsync(
             () => portfolioService.GetPositionListAsync(request),
             result => new BaseResponse<LifePortfolioResponse> { Result = result });
+
+    /// <summary>
+    /// Редактирование позиции
+    /// </summary>
+    [HttpPost("position/edit")]
+    [ProducesResponseType(typeof(BaseResponse<LifePortfolioUpdateSizeResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<LifePortfolioUpdateSizeResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<LifePortfolioUpdateSizeResponse>), StatusCodes.Status500InternalServerError)]
+    public Task<IActionResult> UpdateSizeAsync(
+        [FromBody] LifePortfolioUpdateSizeRequest request) =>
+        GetResponseAsync(
+            () => portfolioService.UpdateSizeAsync(request),
+            result => new BaseResponse<LifePortfolioUpdateSizeResponse> { Result = result });
 
     /// <summary>
     /// Импорт позиций
@@ -36,7 +49,7 @@ public class ShareLifePortfolioController(
     [ProducesResponseType(typeof(BaseResponse<LifePortfolioImportResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(BaseResponse<LifePortfolioImportResponse>), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(BaseResponse<LifePortfolioImportResponse>), StatusCodes.Status500InternalServerError)]
-    public Task<IActionResult> ShareLifePortfolioImportAsync(
+    public Task<IActionResult> ImportPositionListAsync(
         [FromBody] LifePortfolioImportRequest request) =>
         GetResponseAsync(
             () => portfolioService.ImportPositionListAsync(request),
