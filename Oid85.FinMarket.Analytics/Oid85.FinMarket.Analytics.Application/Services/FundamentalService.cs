@@ -620,12 +620,13 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             }
 
             List<DividendListItem> orderedDividendListItems = [
+                    .. dividendListItems.Where(x => x.ColorFill == KnownColors.Green).OrderByDescending(x => x.Yield),
                     .. dividendListItems.Where(x => x.ColorFill == KnownColors.LightGreen).OrderByDescending(x => x.Yield),
                     .. dividendListItems.Where(x => x.ColorFill == KnownColors.LightYellow).OrderByDescending(x => x.Yield),
                     .. dividendListItems.Where(x => x.ColorFill == KnownColors.White).OrderBy(x => x.Ticker)
                 ];
 
-            for (int i = 0; i < dividendListItems.Count; i++) orderedDividendListItems[i].Number = i + 1;
+            for (int i = 0; i < orderedDividendListItems.Count; i++) orderedDividendListItems[i].Number = i + 1;
 
             return new DividendListResponse { Items = orderedDividendListItems };
 
@@ -634,7 +635,10 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 double coef = 2.0 / 3.0;
 
                 if (!keyRate.HasValue) 
-                    return KnownColors.White;                
+                    return KnownColors.White;
+
+                if (yield >= keyRate.Value)
+                    return KnownColors.Green;
 
                 if (yield >= keyRate.Value * coef) 
                     return KnownColors.LightGreen;
