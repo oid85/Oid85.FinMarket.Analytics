@@ -30,7 +30,7 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
                     Color = KnownColors.DarkGreen,
                     ColorFill = KnownColors.Green,
                     Data = [.. moneyDateValues
-                        .Where(x => x.Date >= DateOnly.FromDateTime(DateTime.Today.AddDays(-90))).OrderBy(x => x.Date)
+                        .Where(x => x.Date >= DateOnly.FromDateTime(DateTime.Today.AddDays(-365))).OrderBy(x => x.Date)
                         .Select(x => new DateValue<double?> { Date = x.Date, Value = x.Money })]
                 }
             ];
