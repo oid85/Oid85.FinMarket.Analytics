@@ -38,7 +38,7 @@ namespace Oid85.FinMarket.Analytics.Application.Interfaces.Services
         Task<Dictionary<string, List<FundamentalMetric>>> GetFundamentalMetricDataAsync(List<string> tickers);
 
         /// <summary>
-        /// Получить данные по див политикеб драйверам роста, рискам
+        /// Получить данные по див. политике, драйверам роста, рискам
         /// </summary>
         Task<Dictionary<string, (string? DividendPolyticInfo, string? GrowthDriverInfo, string? RiskInfo, string? Concept)>> GetExtDataAsync(List<string> tickers);
 
