@@ -23,6 +23,7 @@ namespace Oid85.FinMarket.Analytics.Infrastructure.Database.Repositories
                     {
                         Id = x.Id,
                         Name = x.Name,
+                        BrokerName = x.BrokerName,
                         Description = x.Description, 
                         Weight = x.Weight
                     })
@@ -30,6 +31,18 @@ namespace Oid85.FinMarket.Analytics.Infrastructure.Database.Repositories
                 .ToList();
 
             return models;
+        }
+
+        public async Task UpdateWeightAsync(string name, double weight)
+        {
+            await using var context = await contextFactory.CreateDbContextAsync();
+
+            await context.LifePortfolioEntities
+                .Where(x => x.Name == name)
+                .ExecuteUpdateAsync(x => x
+                        .SetProperty(entity => entity.Weight, weight));
+
+            await context.SaveChangesAsync();
         }
     }
 }

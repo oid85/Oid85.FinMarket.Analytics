@@ -29,6 +29,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 v => new LifePortfolioItem
                 {
                     Name = v.Key,
+                    BrokerName = v.Value.BrokerName,
                     Description = v.Value.Description,
                     Weight = v.Value.Weight ?? 0.0
                 });
@@ -60,6 +61,14 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             lifePortfolioItemData["ThreeEtf"].LifeCost = Convert.ToDouble(threeEtfLifePortfolio.Result.TotalSum).RoundTo(2);
             lifePortfolioItemData["Momentum"].LifeCost = Convert.ToDouble(shareMomentumLifePortfolio.Result.TotalSum).RoundTo(2);
             lifePortfolioItemData["ShareWeekUltimateSmoother"].LifeCost = Convert.ToDouble(shareFollowTrendPortfolio.Result.TotalSum).RoundTo(2);
+
+            lifePortfolioItemData["Bond"].Money = bondLifePortfolio.Money.RoundTo(2);
+            lifePortfolioItemData["Share"].Money = shareLifePortfolio.Money.RoundTo(2);
+            lifePortfolioItemData["SevenEtf"].Money = sevenEtfLifePortfolio.Money.RoundTo(2);
+            lifePortfolioItemData["EtfWeekUltimateSmoother"].Money = etfFollowTrendPortfolio.Money.RoundTo(2);
+            lifePortfolioItemData["ThreeEtf"].Money = Convert.ToDouble(threeEtfLifePortfolio.Result.Money).RoundTo(2);
+            lifePortfolioItemData["Momentum"].Money = Convert.ToDouble(shareMomentumLifePortfolio.Result.Money).RoundTo(2);
+            lifePortfolioItemData["ShareWeekUltimateSmoother"].Money = Convert.ToDouble(shareFollowTrendPortfolio.Result.Money).RoundTo(2);
 
             foreach (var (_, portfolio) in lifePortfolioItemData)
             {
@@ -143,6 +152,12 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 new MoneyDateValue { Date = today, Money = Convert.ToDouble(shareMomentumLifePortfolio.Result.TotalSum).RoundTo(2), PortfolioName = "Momentum" },
                 new MoneyDateValue { Date = today, Money = Convert.ToDouble(shareFollowTrendPortfolio.Result.TotalSum).RoundTo(2), PortfolioName = "ShareWeekUltimateSmoother" }
             ]);
+        }
+
+        public async Task<LifeSuperPortfolioUpdateWeightResponse> UpdateWeightAsync(LifeSuperPortfolioUpdateWeightRequest request)
+        {
+            await lifePortfolioRepository.UpdateWeightAsync(request.Name, request.Weight);
+            return new();
         }
 
         private async Task<MoneyStatistics> GetMoneyStatisticsAsync() =>

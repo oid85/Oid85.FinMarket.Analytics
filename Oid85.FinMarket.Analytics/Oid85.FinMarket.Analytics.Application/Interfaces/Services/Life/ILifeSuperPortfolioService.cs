@@ -6,6 +6,7 @@ namespace Oid85.FinMarket.Analytics.Application.Interfaces.Services.Life
     public interface ILifeSuperPortfolioService
     {
         Task<LifeSuperPortfolioResponse> GetLifeSuperPortfolioAsync(LifeSuperPortfolioRequest request);
-        Task SaveMoneyAsync();
+        Task<LifeSuperPortfolioUpdateWeightResponse> UpdateWeightAsync(LifeSuperPortfolioUpdateWeightRequest request);
+        Task SaveMoneyAsync();        
     }
 }

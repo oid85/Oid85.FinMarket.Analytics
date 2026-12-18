@@ -19,15 +19,28 @@ public class LifeSuperPortfolioController(
     /// <summary>
     /// Общий портфель
     /// </summary>
-    [HttpPost("get")]
+    [HttpPost("position/list")]
     [ProducesResponseType(typeof(BaseResponse<LifeSuperPortfolioResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(BaseResponse<LifeSuperPortfolioResponse>), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(BaseResponse<LifeSuperPortfolioResponse>), StatusCodes.Status500InternalServerError)]
-    public Task<IActionResult> LifeSuperPortfolioAsync(
+    public Task<IActionResult> GetPositionListAsync(
         [FromBody] LifeSuperPortfolioRequest request) =>
         GetResponseAsync(
             () => portfolioService.GetLifeSuperPortfolioAsync(request),
             result => new BaseResponse<LifeSuperPortfolioResponse> { Result = result });
+
+    /// <summary>
+    /// Редактирование
+    /// </summary>
+    [HttpPost("position/edit")]
+    [ProducesResponseType(typeof(BaseResponse<LifeSuperPortfolioUpdateWeightResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BaseResponse<LifeSuperPortfolioUpdateWeightResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(BaseResponse<LifeSuperPortfolioUpdateWeightResponse>), StatusCodes.Status500InternalServerError)]
+    public Task<IActionResult> UpdateWeightAsync(
+        [FromBody] LifeSuperPortfolioUpdateWeightRequest request) =>
+        GetResponseAsync(
+            () => portfolioService.UpdateWeightAsync(request),
+            result => new BaseResponse<LifeSuperPortfolioUpdateWeightResponse> { Result = result });
 
     /// <summary>
     /// Сохранить суммы

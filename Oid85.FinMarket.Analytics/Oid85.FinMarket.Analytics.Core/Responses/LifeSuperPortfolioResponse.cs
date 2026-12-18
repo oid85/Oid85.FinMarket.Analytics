@@ -40,6 +40,11 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
+        /// Брокер
+        /// </summary>
+        public string BrokerName { get; set; } = string.Empty;
+
+        /// <summary>
         /// Описание
         /// </summary>
         public string Description { get; set; } = string.Empty;
@@ -63,6 +68,11 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
         /// Стоимость (life)
         /// </summary>
         public double LifeCost { get; set; }
+
+        /// <summary>
+        /// Деньги
+        /// </summary>
+        public double Money { get; set; }
 
         /// <summary>
         /// Разница между реальной и расчетной стоимостью в процентах
