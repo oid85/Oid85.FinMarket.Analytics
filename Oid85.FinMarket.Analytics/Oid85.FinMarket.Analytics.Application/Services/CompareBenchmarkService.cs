@@ -86,11 +86,12 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return response;            
         }
 
-        private string GetColor(double yield) =>
+        private static string GetColor(double yield) =>
             yield switch
             {
                 > 0.0 => KnownColors.LightGreen,
-                < 0.0 => KnownColors.LightRed,
+                < -1.0 => KnownColors.LightRed,
+                <= 0.0 => KnownColors.LightYellow,                
                 _ => KnownColors.White
             };
 
