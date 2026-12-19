@@ -2,5 +2,6 @@
 {
     public class SummaryResponse
     {
+        public List<LifePortfolioItem> Portfolios { get; set; } = [];
     }
 }
