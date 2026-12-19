@@ -15,7 +15,14 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
             var response = new SummaryResponse
             {
-                Portfolios = [..lifeSuperPortfolioResponse.Portfolios.Where(x => x.Name != "Share")]
+                Portfolios = [.. lifeSuperPortfolioResponse.Portfolios
+                    .Where(x => x.Name != "Share")
+                    .Select(x => 
+                        new SummaryPortfolio
+                        {
+                            Description = x.Description,
+                            Money = x.Money
+                        })]
             };
 
             return response;
