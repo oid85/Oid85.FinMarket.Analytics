@@ -1,0 +1,15 @@
+﻿using Oid85.FinMarket.Analytics.Core.Models;
+
+namespace Oid85.FinMarket.Analytics.Application.Interfaces.Services
+{
+    public interface IDataServiceV2
+    {
+        Task<Dictionary<string, List<Candle>>> GetCandleDataAsync(List<string> tickers);
+        Task<Dictionary<string, List<DateValue<double>>>> GetUltimateSmootherDataAsync(List<string> tickers, int period);
+
+        Task<Dictionary<string, List<Candle>>> GetWeekCandleDataAsync(List<string> tickers);        
+        Task<Dictionary<string, List<DateValue<double>>>> GetWeekUltimateSmootherDataAsync(List<string> tickers, int period);
+
+        Task<Dictionary<string, Instrument>> GetInstrumentDataAsync(List<string> tickers);
+    }
+}

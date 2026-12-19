@@ -32,9 +32,9 @@ namespace Oid85.FinMarket.Analytics.Common.Utils
             return dates;
         }
 
-        public static List<(int WeekNumber, DateOnly WeekStartDay, DateOnly WeekEndDay)> GetWeeks(DateOnly from, DateOnly to)
+        public static List<(int WeekNumber, DateOnly WeekStartDate, DateOnly WeekEndDate)> GetWeeks(DateOnly from, DateOnly to)
         {
-            var result = new List<(int WeekNumber, DateOnly WeekStartDay, DateOnly WeekEndDay)>();
+            var result = new List<(int WeekNumber, DateOnly WeekStartDate, DateOnly WeekEndDate)>();
 
             var startDate = from.ToDateTime(TimeOnly.MinValue);
             var endDate = to.ToDateTime(TimeOnly.MinValue);
@@ -70,6 +70,6 @@ namespace Oid85.FinMarket.Analytics.Common.Utils
                 dateTime = dateTime.AddDays(3);
 
             return CultureInfo.InvariantCulture.Calendar.GetWeekOfYear(dateTime, CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday);
-        }
+        }	
     }
 }

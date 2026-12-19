@@ -49,8 +49,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 new WeekDeltaHeaderItem
                 {
                     WeekNumber = x.WeekNumber,
-                    WeekStartDay = x.WeekStartDay,
-                    WeekEndDay = x.WeekEndDay
+                    WeekStartDay = x.WeekStartDate,
+                    WeekEndDay = x.WeekEndDate
                 })],
                 Shares = GetWeekDeltaDataList(shares),
                 Etfs = GetWeekDeltaDataList(etfs)
@@ -67,7 +67,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                     if (!candleData.ContainsKey(instrument.Ticker)) continue;
                     if (!ultimateSmootherData.ContainsKey(instrument.Ticker)) continue;
 
-                    List<WeekDeltaDataItem> weekDeltaData = [.. weeks.Select(x => GetWeekDeltaDataItem(instrument.Ticker, x.WeekStartDay, x.WeekEndDay))];
+                    List<WeekDeltaDataItem> weekDeltaData = [.. weeks.Select(x => GetWeekDeltaDataItem(instrument.Ticker, x.WeekStartDate, x.WeekEndDate))];
 
                     weekDeltaDataList.Add(
                         new()
