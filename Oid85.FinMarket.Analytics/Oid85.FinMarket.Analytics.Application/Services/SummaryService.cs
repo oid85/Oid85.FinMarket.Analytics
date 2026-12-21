@@ -46,17 +46,18 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             var sevenEtfPositionTickers = sevenEtfPortfolio.PortfolioPositions.Select(x => x.Ticker).ToList();
             var threeEtfPositionTickers = threeEtfPortfolio.PortfolioPositions.Select(x => x.Ticker).ToList();
 
-            var response = new SummaryResponse();
-
-            response.SummaryMoneyPortfolios =
-                [
-                    new () { Description = "Облигации Колесо (Т)", Money = bondLifePortfolio.Money },
-                    new () { Description = "Акции Моментум (Ф)", Money = shareMomentumPortfolio.Money },
-                    new () { Description = "Акции Следование тренду (Ф)", Money = shareFollowTrendPortfolio.Money },
-                    new () { Description = "ETF Следование тренду (Т)", Money = etfFollowTrendPortfolio.Money },
-                    new () { Description = "ETF Баланс (Т)", Money = sevenEtfPortfolio.Money },
-                    new () { Description = "ETF Баланс (Ф)", Money = threeEtfPortfolio.Money }
-                ];
+            var response = new SummaryResponse
+            {
+                SummaryMoneyPortfolios =
+                    [
+                        new SummaryMoneyPortfolio { Description = "Облигации Колесо (Т)", Money = bondLifePortfolio.Money },
+                        new SummaryMoneyPortfolio { Description = "Акции Моментум (Ф)", Money = shareMomentumPortfolio.Money },
+                        new SummaryMoneyPortfolio { Description = "Акции Следование тренду (Ф)", Money = shareFollowTrendPortfolio.Money },
+                        new SummaryMoneyPortfolio { Description = "ETF Следование тренду (Т)", Money = etfFollowTrendPortfolio.Money },
+                        new SummaryMoneyPortfolio { Description = "ETF Баланс (Т)", Money = sevenEtfPortfolio.Money },
+                        new SummaryMoneyPortfolio { Description = "ETF Баланс (Ф)", Money = threeEtfPortfolio.Money }
+                    ]
+            };
 
             response.Momentum.Description = "Акции Моментум (Ф)";
             response.Momentum.PositionTickers = [.. momentumPositionTickers.Where(x => x != "FMMM"), ..momentumPositionTickers.Where(x => x == "FMMM")];
