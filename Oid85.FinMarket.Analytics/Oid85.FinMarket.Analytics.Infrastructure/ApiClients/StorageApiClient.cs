@@ -26,7 +26,7 @@ namespace Oid85.FinMarket.Analytics.Infrastructure.ApiClients
 
         /// <inheritdoc />
         public async Task<GetInstrumentListResponse> GetInstrumentListAsync(GetInstrumentListRequest request) =>
-            await GetResponseAsync<GetInstrumentListRequest, GetInstrumentListResponse>("/api/instruments/list", request);
+            await GetCachedDataAsync<GetInstrumentListRequest, GetInstrumentListResponse>("/api/instruments/list", request);
 
         /// <inheritdoc />
         public async Task<GetEmitentListResponse> GetEmitentListAsync(GetEmitentListRequest request) =>

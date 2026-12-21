@@ -10,7 +10,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 {
     public class SummaryService(
         IDataServiceV2 dataService,
-        ILifeSuperPortfolioService lifeSuperPortfolioService,
+        IBondLifePortfolioService bondLifePortfolioService,
         IShareMomentumLifePortfolioService shareMomentumLifePortfolioService,
         IShareFollowTrendLifePortfolioService shareFollowTrendLifePortfolioService,
         IEtfFollowTrendLifePortfolioService etfFollowTrendLifePortfolioService,
@@ -31,33 +31,32 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             var momentumData = await dataService.GetMomentumDataAsync(tickers, momentumPeriod);
             var ultimateSmootherDeltaData = await dataService.GetWeekUltimateSmootherDeltaDataAsync(tickers, ultimateSmootherPeriod);
 
-            var lifeSuperPortfolioResponse = await lifeSuperPortfolioService.GetLifeSuperPortfolioAsync(new ());
-
-            var response = new SummaryResponse
-            {
-                SummaryMoneyPortfolios = [.. lifeSuperPortfolioResponse.Portfolios
-                    .Where(x => x.Name != "Share")
-                    .Select(x => 
-                        new SummaryMoneyPortfolio
-                        {
-                            Description = x.Description,
-                            Money = x.Money
-                        })]
-            };
-
+            var bondLifePortfolio = await bondLifePortfolioService.GetPositionListAsync(new());
             var shareMomentumPortfolio = await shareMomentumLifePortfolioService.GetPositionListAsync(new());
             var shareFollowTrendPortfolio = await shareFollowTrendLifePortfolioService.GetPositionListAsync(new());
             var etfFollowTrendPortfolio = await etfFollowTrendLifePortfolioService.GetPositionListAsync(new());
             var sharePortfolio = await shareLifePortfolioService.GetPositionListAsync(new());
             var sevenEtfPortfolio = await sevenEtfLifePortfolioService.GetPositionListAsync(new());
             var threeEtfPortfolio = await threeEtfLifePortfolioService.GetPositionListAsync(new());
-
+            
             var momentumPositionTickers = shareMomentumPortfolio.PortfolioPositions.Select(x => x.Ticker).ToList();
             var shareFollowTrendPositionTickers = shareFollowTrendPortfolio.PortfolioPositions.Select(x => x.Ticker).ToList();
             var etfFollowTrendPositionTickers = etfFollowTrendPortfolio.PortfolioPositions.Select(x => x.Ticker).ToList();
             var sharePositionTickers = sharePortfolio.PortfolioPositions.Select(x => x.Ticker).ToList();
             var sevenEtfPositionTickers = sevenEtfPortfolio.PortfolioPositions.Select(x => x.Ticker).ToList();
             var threeEtfPositionTickers = threeEtfPortfolio.PortfolioPositions.Select(x => x.Ticker).ToList();
+
+            var response = new SummaryResponse();
+
+            response.SummaryMoneyPortfolios =
+                [
+                    new () { Description = "Облигации Колесо (Т)", Money = bondLifePortfolio.Money },
+                    new () { Description = "Акции Моментум (Ф)", Money = shareMomentumPortfolio.Money },
+                    new () { Description = "Акции Следование тренду (Ф)", Money = shareFollowTrendPortfolio.Money },
+                    new () { Description = "ETF Следование тренду (Т)", Money = etfFollowTrendPortfolio.Money },
+                    new () { Description = "ETF Баланс (Т)", Money = sevenEtfPortfolio.Money },
+                    new () { Description = "ETF Баланс (Ф)", Money = threeEtfPortfolio.Money }
+                ];
 
             response.Momentum.Description = "Акции Моментум (Ф)";
             response.Momentum.PositionTickers = momentumPositionTickers;

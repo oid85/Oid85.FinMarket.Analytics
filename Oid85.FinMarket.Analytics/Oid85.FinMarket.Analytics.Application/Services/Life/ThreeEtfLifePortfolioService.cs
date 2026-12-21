@@ -71,6 +71,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             return new LifePortfolioResponse
             {
                 TotalSum = totalSum,
+                Money = Convert.ToDouble(lifePortfolioInfo.Money),
                 PortfolioPositions = GetOrderedPositions(positions, request.OrderField),
                 MoneyStatistics = await GetMoneyStatisticsAsync()
             };
