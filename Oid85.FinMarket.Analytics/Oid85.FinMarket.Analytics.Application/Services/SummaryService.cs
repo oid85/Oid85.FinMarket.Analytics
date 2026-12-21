@@ -59,7 +59,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 ];
 
             response.Momentum.Description = "Акции Моментум (Ф)";
-            response.Momentum.PositionTickers = momentumPositionTickers;
+            response.Momentum.PositionTickers = [.. momentumPositionTickers.Where(x => x != "FMMM"), ..momentumPositionTickers.Where(x => x == "FMMM")];
             response.Momentum.Signals = [.. shareTickers
                 .Select(x =>
                 new SummaryStrategySignal
@@ -76,8 +76,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 .Where(x => x.Delta != 0.0)
                 .OrderByDescending(x => x.Delta)];
 
-            response.ShareWeekUltimateSmoother.Description = "Акции Следование тренду (Ф)";
-            response.ShareWeekUltimateSmoother.PositionTickers = shareFollowTrendPositionTickers;
+            response.ShareWeekUltimateSmoother.Description = "Акции Следование тренду (Ф)";            
+            response.ShareWeekUltimateSmoother.PositionTickers = [.. shareFollowTrendPositionTickers.Where(x => x != "FMMM"), .. shareFollowTrendPositionTickers.Where(x => x == "FMMM")];
             response.ShareWeekUltimateSmoother.Signals = [.. shareTickers
                 .Select(x =>
                 new SummaryStrategySignal
@@ -94,8 +94,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 .Where(x => x.Delta != 0.0)
                 .OrderByDescending(x => x.Delta)];
 
-            response.EtfWeekUltimateSmoother.Description = "ETF Следование тренду (Т)";
-            response.EtfWeekUltimateSmoother.PositionTickers = etfFollowTrendPositionTickers;
+            response.EtfWeekUltimateSmoother.Description = "ETF Следование тренду (Т)";            
+            response.EtfWeekUltimateSmoother.PositionTickers = [.. etfFollowTrendPositionTickers.Where(x => x != "TMON"), .. etfFollowTrendPositionTickers.Where(x => x == "TMON")];
             response.EtfWeekUltimateSmoother.Signals = [.. etfTickers
                 .Select(x =>
                 new SummaryStrategySignal
@@ -115,11 +115,11 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             response.Share.Description = "Акции Баланс (А)";
             response.Share.PositionTickers = sharePositionTickers;
 
-            response.SevenEtf.Description = "ETF Баланс (Т)";
-            response.SevenEtf.PositionTickers = sevenEtfPositionTickers;
+            response.SevenEtf.Description = "ETF Баланс (Т)";            
+            response.SevenEtf.PositionTickers = [.. sevenEtfPositionTickers.Where(x => x != "TMON"), .. sevenEtfPositionTickers.Where(x => x == "TMON")];
 
-            response.ThreeEtf.Description = "ETF Баланс (Ф)";
-            response.ThreeEtf.PositionTickers = threeEtfPositionTickers;
+            response.ThreeEtf.Description = "ETF Баланс (Ф)";            
+            response.ThreeEtf.PositionTickers = [.. threeEtfPositionTickers.Where(x => x != "FMMM"), .. threeEtfPositionTickers.Where(x => x == "FMMM")];
 
             return response;
         }
