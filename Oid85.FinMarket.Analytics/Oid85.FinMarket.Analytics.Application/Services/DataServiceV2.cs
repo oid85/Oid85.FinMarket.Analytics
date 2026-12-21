@@ -9,13 +9,13 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         IStorageApiClient storageApiClient) 
         : IDataServiceV2
     {
-        private Dictionary<string, List<Candle>>? _candleData = null;
-        private Dictionary<string, List<DateValue<double>>>? _ultimateSmootherData = null;
-
-        private Dictionary<string, List<Candle>>? _weekCandleData = null;        
-        private Dictionary<string, List<DateValue<double>>>? _weekUltimateSmootherData = null;
-
         private Dictionary<string, Instrument>? _instrumentData = null;
+        private Dictionary<string, List<Candle>>? _candleData = null;
+        private Dictionary<string, List<Candle>>? _weekCandleData = null;
+        private Dictionary<string, List<DateValue<double>>>? _ultimateSmootherData = null;
+        private Dictionary<string, List<DateValue<double>>>? _weekUltimateSmootherData = null;
+        private Dictionary<string, double>? _weekUltimateSmootherDeltaData = null;
+        private Dictionary<string, double>? _momentumData = null;
 
         public async Task<Dictionary<string, List<Candle>>> GetCandleDataAsync(List<string> tickers)
         {
@@ -95,46 +95,81 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return _instrumentData;
         }
 
-        private static async Task<List<Candle>> GetMoneyEquivalentCandlesAsync()
+        public async Task<Dictionary<string, double>> GetWeekUltimateSmootherDeltaDataAsync(List<string> tickers, int period)
         {
-            var from = DateOnly.FromDateTime(DateTime.Today.AddYears(-10));
-            var to = DateOnly.FromDateTime(DateTime.Today);
+            if (_weekUltimateSmootherDeltaData is not null)
+                return _weekUltimateSmootherDeltaData;
 
-            var dates = DateUtils.GetDates(from.AddDays(-100), to);
+            _weekUltimateSmootherDeltaData = [];
 
-            double price = 100.0;
+            var weekUltimateSmootherData = await GetWeekUltimateSmootherDataAsync(tickers, period);
 
-            var candles = new List<Candle>
+            foreach (var ticker in tickers.Distinct())
             {
-                new() {
-                    Date = dates[0],
-                    Open = price,
-                    Close = price,
-                    High = price,
-                    Low = price,
-                    Volume = 0
+                if (!weekUltimateSmootherData.ContainsKey(ticker))
+                {
+                    _weekUltimateSmootherDeltaData.Add(ticker, 0.0);
+                    continue;
                 }
-            };
 
-            double keyRate = 12.0;
-            double dayPercentRate = keyRate / 365.0;
-            double multipleCoefficient = 1.0 + dayPercentRate / 100.0;
+                var values = weekUltimateSmootherData[ticker].Select(x => x.Value).ToList();
 
-            for (int i = 1; i < dates.Count; i++)
-            {
-                candles.Add(
-                    new()
-                    {
-                        Date = dates[i],
-                        Open = candles[i - 1].Open * multipleCoefficient,
-                        Close = candles[i - 1].Close * multipleCoefficient,
-                        High = candles[i - 1].High * multipleCoefficient,
-                        Low = candles[i - 1].Low * multipleCoefficient,
-                        Volume = 0
-                    });
+                if (values.Count < 2)
+                {
+                    _weekUltimateSmootherDeltaData.Add(ticker, 0.0);
+                    continue;
+                }
+                
+                var deltaPercent = (values[^1] - values[^2]) / values[^2] * 100.0;
+
+                _weekUltimateSmootherDeltaData.Add(ticker, deltaPercent);
             }
 
-            return candles;
+            return _weekUltimateSmootherDeltaData;
+        }
+
+        public async Task<Dictionary<string, double>> GetMomentumDataAsync(List<string> tickers, int period)
+        {
+            if (_momentumData is not null)
+                return _momentumData;
+
+            _momentumData = [];
+
+            var candleData = await GetCandleDataAsync(tickers);
+
+            var from = DateOnly.FromDateTime(DateTime.Today.AddDays(-1 * period));
+            var to = DateOnly.FromDateTime(DateTime.Today);
+
+            foreach (var ticker in tickers.Distinct())
+            {
+                try
+                {
+                    if (!candleData.ContainsKey(ticker))
+                    {
+                        _momentumData.Add(ticker, 0.0);
+                        continue;
+                    }
+
+                    var candles = candleData[ticker].Where(x => x.Date >= from && x.Date <= to).ToList();
+
+                    if (candles.Count < 2)
+                    {
+                        _momentumData.Add(ticker, 0.0);
+                        continue;
+                    }                    
+
+                    var deltaPercent = (candles[^1].Close - candles[0].Close) / candles[0].Close * 100.0;
+
+                    _momentumData.Add(ticker, deltaPercent);
+                }
+                catch (Exception ex)
+                {
+
+                    throw;
+                }
+            }
+
+            return _momentumData;
         }
 
         private async Task<List<Candle>> GetCandlesByTickerAsync(string ticker)
@@ -238,6 +273,6 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                         });
 
             return result;
-        }	
+        }
     }
 }

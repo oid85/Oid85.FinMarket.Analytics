@@ -1,11 +1,15 @@
-﻿using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
+﻿using Oid85.FinMarket.Analytics.Application.Interfaces.Repositories;
+using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Services.Life;
+using Oid85.FinMarket.Analytics.Common.KnownConstants;
+using Oid85.FinMarket.Analytics.Common.Utils;
 using Oid85.FinMarket.Analytics.Core.Requests;
 using Oid85.FinMarket.Analytics.Core.Responses;
 
 namespace Oid85.FinMarket.Analytics.Application.Services
 {
     public class SummaryService(
+        IDataServiceV2 dataService,
         ILifeSuperPortfolioService lifeSuperPortfolioService,
         IShareMomentumLifePortfolioService shareMomentumLifePortfolioService,
         IShareFollowTrendLifePortfolioService shareFollowTrendLifePortfolioService,
@@ -17,6 +21,16 @@ namespace Oid85.FinMarket.Analytics.Application.Services
     {
         public async Task<SummaryResponse> GetSummaryAsync(SummaryRequest request)
         {
+            List<string> shareTickers = ["NMTP", "MRKP", "HEAD", "SIBN", "TRNFP", "MRKV", "MSRS", "MTSS", "SFIN", "IRAO", "SBER", "AQUA", "TATNP", "LKOH", "LSNGP", "MOEX"];
+            List<string> etfTickers = ["TDIV", "TITR", "TMOS", "TRND", "TBRU", "TOFZ", "TGLD", "TLCB", "TCNY"];
+            List<string> tickers = [.. shareTickers, .. etfTickers];
+
+            int momentumPeriod = 30;
+            int ultimateSmootherPeriod = 8;
+
+            var momentumData = await dataService.GetMomentumDataAsync(tickers, momentumPeriod);
+            var ultimateSmootherDeltaData = await dataService.GetWeekUltimateSmootherDeltaDataAsync(tickers, ultimateSmootherPeriod);
+
             var lifeSuperPortfolioResponse = await lifeSuperPortfolioService.GetLifeSuperPortfolioAsync(new ());
 
             var response = new SummaryResponse
@@ -47,12 +61,57 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
             response.Momentum.Description = "Акции Моментум (Ф)";
             response.Momentum.PositionTickers = momentumPositionTickers;
+            response.Momentum.Signals = [.. shareTickers
+                .Select(x =>
+                new SummaryStrategySignal
+                {
+                    Ticker = x,
+                    Delta = momentumData[x].RoundTo(2),
+                    ColorFill = momentumData[x] switch
+                    {
+                        > 0.0 => KnownColors.LightGreen,
+                        < 0.0 => KnownColors.LightRed,
+                        _ => KnownColors.White
+                    }
+                })
+                .Where(x => x.Delta != 0.0)
+                .OrderByDescending(x => x.Delta)];
 
             response.ShareWeekUltimateSmoother.Description = "Акции Следование тренду (Ф)";
             response.ShareWeekUltimateSmoother.PositionTickers = shareFollowTrendPositionTickers;
+            response.ShareWeekUltimateSmoother.Signals = [.. shareTickers
+                .Select(x =>
+                new SummaryStrategySignal
+                {
+                    Ticker = x,
+                    Delta = ultimateSmootherDeltaData[x].RoundTo(2),
+                    ColorFill = ultimateSmootherDeltaData[x] switch
+                    {
+                        > 0.0 => KnownColors.LightGreen,
+                        < 0.0 => KnownColors.LightRed,
+                        _ => KnownColors.White
+                    }
+                })
+                .Where(x => x.Delta != 0.0)
+                .OrderByDescending(x => x.Delta)];
 
             response.EtfWeekUltimateSmoother.Description = "ETF Следование тренду (Т)";
             response.EtfWeekUltimateSmoother.PositionTickers = etfFollowTrendPositionTickers;
+            response.EtfWeekUltimateSmoother.Signals = [.. etfTickers
+                .Select(x =>
+                new SummaryStrategySignal
+                {
+                    Ticker = x,
+                    Delta = ultimateSmootherDeltaData[x].RoundTo(2),
+                    ColorFill = ultimateSmootherDeltaData[x] switch
+                    {
+                        > 0.0 => KnownColors.LightGreen,
+                        < 0.0 => KnownColors.LightRed,
+                        _ => KnownColors.White
+                    }
+                })
+                .Where(x => x.Delta != 0.0)
+                .OrderByDescending(x => x.Delta)];
 
             response.Share.Description = "Акции Баланс (А)";
             response.Share.PositionTickers = sharePositionTickers;
