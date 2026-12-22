@@ -17,13 +17,20 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
     {
         public string Description { get; set; } = string.Empty;
         public double Money { get; set; }
+        public string ColorFill { get; set; } = KnownColors.White;
     }
 
     public class SummaryStrategyPortfolio
     {
         public string Description { get; set; } = string.Empty;
-        public List<string> PositionTickers { get; set; } = [];
+        public List<SummaryPositionTicker> PositionTickers { get; set; } = [];
         public List<SummaryStrategySignal> Signals { get; set; } = [];
+    }
+
+    public class SummaryPositionTicker
+    {
+        public string Ticker { get; set; } = string.Empty;
+        public string ColorFill { get; set; } = KnownColors.White;
     }
 
     public class SummaryStrategySignal
@@ -36,6 +43,6 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
     public class SummaryBalancePortfolio
     {
         public string Description { get; set; } = string.Empty;
-        public List<string> PositionTickers { get; set; } = [];
+        public List<SummaryPositionTicker> PositionTickers { get; set; } = [];
     }
 }
