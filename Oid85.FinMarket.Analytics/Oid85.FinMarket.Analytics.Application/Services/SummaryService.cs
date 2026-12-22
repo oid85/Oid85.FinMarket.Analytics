@@ -1,4 +1,6 @@
-﻿using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
+﻿using System.Text.Json;
+using Oid85.FinMarket.Analytics.Application.Interfaces.Repositories;
+using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Services.Life;
 using Oid85.FinMarket.Analytics.Common.KnownConstants;
 using Oid85.FinMarket.Analytics.Common.Utils;
@@ -9,6 +11,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 {
     public class SummaryService(
         IDataServiceV2 dataService,
+        IParameterRepository parameterRepository,
         IBondLifePortfolioService bondLifePortfolioService,
         IShareMomentumLifePortfolioService shareMomentumLifePortfolioService,
         IShareFollowTrendLifePortfolioService shareFollowTrendLifePortfolioService,
@@ -28,8 +31,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             const string sevenEtfPortfolioDescription = "ETF Баланс (Т)";
             const string threeEtfPortfolioDescription = "ETF Баланс (Ф)";
 
-            List<string> shareTickers = ["NMTP", "MRKP", "HEAD", "SIBN", "TRNFP", "MRKV", "MSRS", "MTSS", "SFIN", "IRAO", "SBER", "AQUA", "TATNP", "LKOH", "LSNGP", "MOEX"];
-            List<string> etfTickers = ["TDIV", "TITR", "TMOS", "TRND", "TBRU", "TOFZ", "TGLD", "TLCB", "TCNY"];
+            List<string> shareTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("ShareTickers") ?? string.Empty) ?? [];
+            List<string> etfTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("EtfTickers") ?? string.Empty) ?? [];
 
             List<string> tickers = [.. shareTickers, .. etfTickers];
 
