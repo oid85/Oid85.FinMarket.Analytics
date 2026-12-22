@@ -33,8 +33,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
             List<string> tickers = [.. shareTickers, .. etfTickers];
 
-            int momentumPeriod = 30;
-            int ultimateSmootherPeriod = 8;
+            const int momentumPeriod = 30;
+            const int ultimateSmootherPeriod = 8;
 
             var momentumData = await dataService.GetMomentumDataAsync(tickers, momentumPeriod);
             var ultimateSmootherDeltaData = await dataService.GetWeekUltimateSmootherDeltaDataAsync(tickers, ultimateSmootherPeriod);
