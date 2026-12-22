@@ -21,7 +21,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
         public async Task<LifeBondPortfolioResponse> GetPositionListAsync(LifePortfolioRequest request)
         {
             var portfolioResult = (await traderTinkoffApiClient.GetPortfolioInfoAsync(new () { AccountName = "Bonds" })).Result;
-            var portfolioTickers = portfolioResult.Positions.Select(x => x.Ticker).ToList();
+
+            var portfolioTickers = portfolioResult.Positions.Where(x => x.Size != 0).Select(x => x.Ticker).ToList();
 
             var emitents = (await instrumentService.GetStorageEmitentsAsync()) ?? [];
 
@@ -37,7 +38,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
 
             List<(Emitent Emitent, PositionData Position)> positionsWithEmitent = [];
 
-            foreach (var position in portfolioResult.Positions)
+            foreach (var position in portfolioResult.Positions.Where(x => x.Size != 0))
                 positionsWithEmitent.Add(new(emitents.Find(x => x.Name == GetEmitent(position.Name).Name)!, position));
 
             var positionEmitents = positionsWithEmitent.DistinctBy(x => x.Emitent.Name).Select(x => x.Emitent).OrderBy(x => x.Name).ToList();

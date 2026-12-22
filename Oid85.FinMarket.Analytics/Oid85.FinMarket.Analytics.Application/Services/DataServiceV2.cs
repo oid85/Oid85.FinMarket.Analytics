@@ -210,7 +210,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             var from = candles.First().Date;
             var to = candles.Last().Date;
 
-            var weeks = DateUtils.GetWeeks(from, to);
+            var weeks = DateUtils.GetWeeks(from, to).Where(x => x.WeekEndDate <= DateOnly.FromDateTime(DateTime.Today));
 
             var weekCandles = new List<Candle>();
 

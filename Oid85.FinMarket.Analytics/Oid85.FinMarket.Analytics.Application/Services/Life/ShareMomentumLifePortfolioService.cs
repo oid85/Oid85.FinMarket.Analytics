@@ -21,6 +21,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             var lifePortfolioInfo = (await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RK3DV" })).Result;
 
             var portfolioPositionData = lifePortfolioInfo.Positions
+                .Where(x => x.Size != 0)
                 .ToDictionary(k => k.Ticker, v => v);
 
             var priceData = lifePortfolioInfo.Positions

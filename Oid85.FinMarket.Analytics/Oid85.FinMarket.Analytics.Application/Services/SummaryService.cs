@@ -52,12 +52,13 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 {
                     SummaryMoneyPortfolios =
                         [
-                            CreateSummaryMoneyPortfolio(bondLifePortfolioDescription, bondLifePortfolio.Money),
-                            CreateSummaryMoneyPortfolio(shareMomentumPortfolioDescription, shareMomentumPortfolio.Money),
-                            CreateSummaryMoneyPortfolio(shareFollowTrendPortfolioDescription, shareFollowTrendPortfolio.Money),
-                            CreateSummaryMoneyPortfolio(etfFollowTrendPortfolioDescription, etfFollowTrendPortfolio.Money),
-                            CreateSummaryMoneyPortfolio(sevenEtfPortfolioDescription, sevenEtfPortfolio.Money),
-                            CreateSummaryMoneyPortfolio(threeEtfPortfolioDescription, threeEtfPortfolio.Money)
+                            CreateSummaryMoneyPortfolio(bondLifePortfolioDescription, bondLifePortfolio.TotalSum, bondLifePortfolio.Money),
+                            CreateSummaryMoneyPortfolio(sharePortfolioDescription, sharePortfolio.TotalSum, sharePortfolio.Money),
+                            CreateSummaryMoneyPortfolio(shareMomentumPortfolioDescription, shareMomentumPortfolio.TotalSum, shareMomentumPortfolio.Money),
+                            CreateSummaryMoneyPortfolio(shareFollowTrendPortfolioDescription, shareFollowTrendPortfolio.TotalSum, shareFollowTrendPortfolio.Money),
+                            CreateSummaryMoneyPortfolio(etfFollowTrendPortfolioDescription, etfFollowTrendPortfolio.TotalSum, etfFollowTrendPortfolio.Money),
+                            CreateSummaryMoneyPortfolio(sevenEtfPortfolioDescription, sevenEtfPortfolio.TotalSum, sevenEtfPortfolio.Money),
+                            CreateSummaryMoneyPortfolio(threeEtfPortfolioDescription, threeEtfPortfolio.TotalSum, threeEtfPortfolio.Money)
                         ],
                     Momentum = CreateSummaryStrategyPortfolio(shareMomentumPortfolioDescription, shareMomentumPortfolio, shareTickers, momentumData),
                     ShareWeekUltimateSmoother = CreateSummaryStrategyPortfolio(shareFollowTrendPortfolioDescription, shareFollowTrendPortfolio, shareTickers, ultimateSmootherDeltaData),
@@ -68,15 +69,16 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 };
         }
 
-        private static SummaryMoneyPortfolio CreateSummaryMoneyPortfolio(string description, double money) =>
+        private static SummaryMoneyPortfolio CreateSummaryMoneyPortfolio(string description, double totalSum, double money) =>
             new()
             {
                 Description = description,
+                TotalSum = totalSum,
                 Money = money,
                 ColorFill = money switch
                 {
                     > 1000.0 => KnownColors.Green,
-                    > 0.0 => KnownColors.LightGreen,
+                    >= 0.0 => KnownColors.LightGreen,
                     _ => KnownColors.LightRed
                 }
             };
@@ -88,7 +90,10 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             new()
             {
                 Description = description,
-                PositionTickers = [.. lifePortfolioResponse.PortfolioPositions.Select(x => new SummaryPositionTicker { Ticker = x.Ticker, ColorFill = x.ColorFill })],
+                PositionTickers = [
+                    .. lifePortfolioResponse.PortfolioPositions.Where(x => x.Ticker != "TMON" && x.Ticker != "FMMM").Select(x => new SummaryPositionTicker { Ticker = x.Ticker, ColorFill = x.ColorFill }),
+                    .. lifePortfolioResponse.PortfolioPositions.Where(x => x.Ticker == "TMON" || x.Ticker == "FMMM").Select(x => new SummaryPositionTicker { Ticker = x.Ticker, ColorFill = x.ColorFill })
+                    ],
                 Signals = [.. tickers
                     .Select(x =>
                     new SummaryStrategySignal
@@ -112,7 +117,9 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             new()
             {
                 Description = description,
-                PositionTickers = [.. lifePortfolioResponse.PortfolioPositions.Select(x => new SummaryPositionTicker { Ticker = x.Ticker, ColorFill = x.ColorFill })]
+                PositionTickers = [
+                    .. lifePortfolioResponse.PortfolioPositions.Select(x => new SummaryPositionTicker { Ticker = x.Ticker, ColorFill = x.ColorFill })
+                    ]
             };
     }
 }

@@ -16,6 +16,7 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
     public class SummaryMoneyPortfolio
     {
         public string Description { get; set; } = string.Empty;
+        public double TotalSum { get; set; }
         public double Money { get; set; }
         public string ColorFill { get; set; } = KnownColors.White;
     }

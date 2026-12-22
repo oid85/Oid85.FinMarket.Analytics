@@ -20,7 +20,9 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
         {
             var lifePortfolioInfo = (await traderTinkoffApiClient.GetPortfolioInfoAsync(new() { AccountName = "ETF FollowTrend" })).Result;
 
-            var portfolioPositionData = lifePortfolioInfo.Positions.ToDictionary(k => k.Ticker, v => v);
+            var portfolioPositionData = lifePortfolioInfo.Positions
+                .Where(x => x.Size != 0)
+                .ToDictionary(k => k.Ticker, v => v);
 
             var priceData = lifePortfolioInfo.Positions.ToDictionary(k => k.Ticker, v => Convert.ToDouble(v.CurrentPrice));
 

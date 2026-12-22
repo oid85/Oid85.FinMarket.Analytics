@@ -30,6 +30,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 new TinkoffPortfolioInfoRequest { AccountName = "ETF" });
 
             var portfolioPositionData = portfolioResponse.Result.Positions
+                .Where(x => x.Size != 0)
                 .ToDictionary(k => k.Ticker, v => v);
 
             var tickers = portfolioPositionData.Keys.ToList();

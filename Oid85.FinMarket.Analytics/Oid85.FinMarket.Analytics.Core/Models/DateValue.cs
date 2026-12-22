@@ -1,8 +1,11 @@
-﻿namespace Oid85.FinMarket.Analytics.Core.Models
+﻿using System.Diagnostics;
+
+namespace Oid85.FinMarket.Analytics.Core.Models
 {
     /// <summary>
     /// Дата - значение
     /// </summary>
+    [DebuggerDisplay("Date: {Date}, Value: {Value}")]
     public class DateValue<T>
     {
         public DateOnly Date { get; set; }
