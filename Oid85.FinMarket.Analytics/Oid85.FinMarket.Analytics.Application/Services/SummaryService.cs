@@ -23,14 +23,6 @@ namespace Oid85.FinMarket.Analytics.Application.Services
     {
         public async Task<SummaryResponse> GetSummaryAsync(SummaryRequest request)
         {
-            const string bondLifePortfolioDescription = "Облигации Колесо (Т)";
-            const string shareMomentumPortfolioDescription = "Акции Моментум (Ф)";
-            const string shareFollowTrendPortfolioDescription = "Акции Следование тренду (Ф)";
-            const string etfFollowTrendPortfolioDescription = "ETF Следование тренду (Т)";
-            const string sharePortfolioDescription = "Акции Баланс (А)";
-            const string sevenEtfPortfolioDescription = "ETF Баланс (Т)";
-            const string threeEtfPortfolioDescription = "ETF Баланс (Ф)";
-
             List<string> shareTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("ShareTickers") ?? string.Empty) ?? [];
             List<string> etfTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("EtfTickers") ?? string.Empty) ?? [];
 
@@ -49,6 +41,14 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             var sharePortfolio = await shareLifePortfolioService.GetPositionListAsync(new());
             var sevenEtfPortfolio = await sevenEtfLifePortfolioService.GetPositionListAsync(new());
             var threeEtfPortfolio = await threeEtfLifePortfolioService.GetPositionListAsync(new());
+
+            string bondLifePortfolioDescription = "Облигации Колесо (Т)";
+            string shareMomentumPortfolioDescription = $"Акции Моментум (Ф). Размер юнита: {shareMomentumPortfolio.TotalSum / 10.0:N2} руб.";
+            string shareFollowTrendPortfolioDescription = $"Акции Следование тренду (Ф). Размер юнита: {shareFollowTrendPortfolio.TotalSum / shareTickers.Count:N2} руб.";
+            string etfFollowTrendPortfolioDescription = $"ETF Следование тренду (Т). Размер юнита: {etfFollowTrendPortfolio.TotalSum / etfTickers.Count:N2} руб.";
+            string sharePortfolioDescription = "Акции Баланс (А)";
+            string sevenEtfPortfolioDescription = "ETF Баланс (Т)";
+            string threeEtfPortfolioDescription = "ETF Баланс (Ф)";
 
             return 
                 new SummaryResponse
