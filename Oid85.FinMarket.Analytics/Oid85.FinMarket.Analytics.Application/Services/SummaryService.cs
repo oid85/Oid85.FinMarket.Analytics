@@ -4,6 +4,7 @@ using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Services.Life;
 using Oid85.FinMarket.Analytics.Common.KnownConstants;
 using Oid85.FinMarket.Analytics.Common.Utils;
+using Oid85.FinMarket.Analytics.Core.Models;
 using Oid85.FinMarket.Analytics.Core.Requests;
 using Oid85.FinMarket.Analytics.Core.Responses;
 
@@ -31,6 +32,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
             const int momentumPeriod = 30;
             const int ultimateSmootherPeriod = 8;
+
+            var instrumentData = await dataService.GetInstrumentDataAsync(tickers);
 
             var momentumData = await dataService.GetMomentumDataAsync(tickers, momentumPeriod);
             var ultimateSmootherDeltaData = await dataService.GetWeekUltimateSmootherDeltaDataAsync(tickers, ultimateSmootherPeriod);
@@ -66,12 +69,12 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                             CreateSummaryMoneyPortfolio(sevenEtfPortfolioDescription, sevenEtfPortfolio.TotalSum, sevenEtfPortfolio.Money),
                             CreateSummaryMoneyPortfolio(threeEtfPortfolioDescription, threeEtfPortfolio.TotalSum, threeEtfPortfolio.Money)
                         ],
-                    Momentum = CreateSummaryStrategyPortfolio(shareMomentumPortfolioDescription, shareMomentumPortfolio, shareTickers, momentumData),
-                    ShareWeekUltimateSmoother = CreateSummaryStrategyPortfolio(shareFollowTrendPortfolioDescription, shareFollowTrendPortfolio, shareTickers, ultimateSmootherDeltaData),
-                    EtfWeekUltimateSmoother = CreateSummaryStrategyPortfolio(etfFollowTrendPortfolioDescription, etfFollowTrendPortfolio, etfTickers, ultimateSmootherDeltaData),
-                    Share = CreateSummaryBalancePortfolio(sharePortfolioDescription, sharePortfolio),
-                    SevenEtf = CreateSummaryBalancePortfolio(sevenEtfPortfolioDescription, sevenEtfPortfolio),
-                    ThreeEtf = CreateSummaryBalancePortfolio(threeEtfPortfolioDescription, threeEtfPortfolio)
+                    Momentum = CreateSummaryStrategyPortfolio(shareMomentumPortfolioDescription, shareMomentumPortfolio, shareTickers, momentumData, instrumentData),
+                    ShareWeekUltimateSmoother = CreateSummaryStrategyPortfolio(shareFollowTrendPortfolioDescription, shareFollowTrendPortfolio, shareTickers, ultimateSmootherDeltaData, instrumentData),
+                    EtfWeekUltimateSmoother = CreateSummaryStrategyPortfolio(etfFollowTrendPortfolioDescription, etfFollowTrendPortfolio, etfTickers, ultimateSmootherDeltaData, instrumentData),
+                    Share = CreateSummaryBalancePortfolio(sharePortfolioDescription, sharePortfolio, instrumentData),
+                    SevenEtf = CreateSummaryBalancePortfolio(sevenEtfPortfolioDescription, sevenEtfPortfolio, instrumentData),
+                    ThreeEtf = CreateSummaryBalancePortfolio(threeEtfPortfolioDescription, threeEtfPortfolio, instrumentData)
                 };
         }
 
@@ -92,19 +95,22 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         private static SummaryStrategyPortfolio CreateSummaryStrategyPortfolio(
             string description, 
             LifePortfolioResponse lifePortfolioResponse, 
-            List<string> tickers, Dictionary<string, double> data) => 
+            List<string> tickers,
+            Dictionary<string, double> data,
+            Dictionary<string, Instrument> instrumentData) => 
             new()
             {
                 Description = description,
                 PositionTickers = [
-                    .. lifePortfolioResponse.PortfolioPositions.Where(x => x.Ticker != "TMON" && x.Ticker != "FMMM").Select(x => new SummaryPositionTicker { Ticker = x.Ticker, ColorFill = x.ColorFill }),
-                    .. lifePortfolioResponse.PortfolioPositions.Where(x => x.Ticker == "TMON" || x.Ticker == "FMMM").Select(x => new SummaryPositionTicker { Ticker = x.Ticker, ColorFill = x.ColorFill })
+                    .. lifePortfolioResponse.PortfolioPositions.Where(x => x.Ticker != "TMON" && x.Ticker != "FMMM").Select(x => new SummaryPositionTicker { Ticker = x.Ticker, Name = GetInstrumentName(instrumentData, x.Ticker), ColorFill = x.ColorFill }),
+                    .. lifePortfolioResponse.PortfolioPositions.Where(x => x.Ticker == "TMON" || x.Ticker == "FMMM").Select(x => new SummaryPositionTicker { Ticker = x.Ticker, Name = GetInstrumentName(instrumentData, x.Ticker), ColorFill = x.ColorFill })
                     ],
                 Signals = [.. tickers
                     .Select(x =>
                     new SummaryStrategySignal
                     {
                         Ticker = x,
+                        Name = GetInstrumentName(instrumentData, x),
                         Delta = data[x].RoundTo(2),
                         ColorFill = data[x] switch
                         {
@@ -119,13 +125,20 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
         private static SummaryBalancePortfolio CreateSummaryBalancePortfolio(
             string description,
-            LifePortfolioResponse lifePortfolioResponse) =>
+            LifePortfolioResponse lifePortfolioResponse,
+            Dictionary<string, Instrument> instrumentData) =>
             new()
             {
                 Description = description,
                 PositionTickers = [
-                    .. lifePortfolioResponse.PortfolioPositions.Select(x => new SummaryPositionTicker { Ticker = x.Ticker, ColorFill = x.ColorFill })
+                    .. lifePortfolioResponse.PortfolioPositions.Select(x => new SummaryPositionTicker { Ticker = x.Ticker, Name = GetInstrumentName(instrumentData, x.Ticker), ColorFill = x.ColorFill })
                     ]
             };
+
+        private static string GetInstrumentName(Dictionary<string, Instrument> instrumentData, string ticker)
+        {
+            instrumentData.TryGetValue(ticker, out var instrument);
+            return instrument?.Name ?? string.Empty;
+        }
     }
 }

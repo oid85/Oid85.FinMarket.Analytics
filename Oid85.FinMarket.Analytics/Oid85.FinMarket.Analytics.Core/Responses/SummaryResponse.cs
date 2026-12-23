@@ -31,12 +31,14 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
     public class SummaryPositionTicker
     {
         public string Ticker { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
         public string ColorFill { get; set; } = KnownColors.White;
     }
 
     public class SummaryStrategySignal
     {
         public string Ticker { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
         public string ColorFill { get; set; } = KnownColors.White;
         public double Delta { get; set; }
     }
