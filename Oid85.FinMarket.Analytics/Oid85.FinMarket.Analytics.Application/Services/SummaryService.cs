@@ -18,7 +18,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         IEtfFollowTrendLifePortfolioService etfFollowTrendLifePortfolioService,
         IShareLifePortfolioService shareLifePortfolioService,
         ISevenEtfLifePortfolioService sevenEtfLifePortfolioService,
-        IThreeEtfLifePortfolioService threeEtfLifePortfolioService) 
+        IThreeEtfLifePortfolioService threeEtfLifePortfolioService,
+        ILifePortfolioRepository lifePortfolioRepository) 
         : ISummaryService
     {
         public async Task<SummaryResponse> GetSummaryAsync(SummaryRequest request)
@@ -42,13 +43,15 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             var sevenEtfPortfolio = await sevenEtfLifePortfolioService.GetPositionListAsync(new());
             var threeEtfPortfolio = await threeEtfLifePortfolioService.GetPositionListAsync(new());
 
-            string bondLifePortfolioDescription = "Облигации Колесо (Т)";
-            string shareMomentumPortfolioDescription = $"Акции Моментум (Ф). Размер юнита: {shareMomentumPortfolio.TotalSum / 10.0:N2} руб.";
-            string shareFollowTrendPortfolioDescription = $"Акции Следование тренду (Ф). Размер юнита: {shareFollowTrendPortfolio.TotalSum / shareTickers.Count:N2} руб.";
-            string etfFollowTrendPortfolioDescription = $"ETF Следование тренду (Т). Размер юнита: {etfFollowTrendPortfolio.TotalSum / etfTickers.Count:N2} руб.";
-            string sharePortfolioDescription = "Акции Баланс (А)";
-            string sevenEtfPortfolioDescription = "ETF Баланс (Т)";
-            string threeEtfPortfolioDescription = "ETF Баланс (Ф)";
+            var lifePortfolios = await lifePortfolioRepository.GetAsync();
+
+            string bondLifePortfolioDescription = lifePortfolios.Find(x => x.Name == "Bond")?.Description ?? string.Empty;
+            string shareMomentumPortfolioDescription = $"{lifePortfolios.Find(x => x.Name == "Momentum")?.Description ?? string.Empty}. Размер юнита: {shareMomentumPortfolio.TotalSum / 10.0:N2} руб.";
+            string shareFollowTrendPortfolioDescription = $"{lifePortfolios.Find(x => x.Name == "ShareWeekUltimateSmoother")?.Description ?? string.Empty}. Размер юнита: {shareFollowTrendPortfolio.TotalSum / shareTickers.Count:N2} руб.";
+            string etfFollowTrendPortfolioDescription = $"{lifePortfolios.Find(x => x.Name == "EtfWeekUltimateSmoother")?.Description ?? string.Empty}. Размер юнита: {etfFollowTrendPortfolio.TotalSum / etfTickers.Count:N2} руб.";
+            string sharePortfolioDescription = lifePortfolios.Find(x => x.Name == "Share")?.Description ?? string.Empty;
+            string sevenEtfPortfolioDescription = lifePortfolios.Find(x => x.Name == "SevenEtf")?.Description ?? string.Empty;
+            string threeEtfPortfolioDescription = lifePortfolios.Find(x => x.Name == "ThreeEtf")?.Description ?? string.Empty;
 
             return 
                 new SummaryResponse
