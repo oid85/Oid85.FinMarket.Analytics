@@ -23,7 +23,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
     {
         public async Task<SummaryResponse> GetSummaryAsync(SummaryRequest request)
         {
-            List<string> shareTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("ShareTickers") ?? string.Empty) ?? [];
+            List<string> shareTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("HighDividend") ?? string.Empty) ?? [];
             List<string> etfTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("EtfTickers") ?? string.Empty) ?? [];
 
             List<string> tickers = [.. shareTickers, .. etfTickers];
