@@ -14,7 +14,8 @@
     }
 
     public class CompareBenchmarkItem
-    {		
+    {
+        public DateOnly Date { get; set; }
         public string Ticker { get; set; } = string.Empty;        
         public double? DeltaYieldBenchmark { get; set; } = null;
 		public double? Yield { get; set; } = null;

@@ -37,7 +37,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
             foreach (var date in dates)
             {                
-                List <CompareBenchmarkItem> moreItems = [];
+                List<CompareBenchmarkItem> moreItems = [];
                 List<CompareBenchmarkItem> lessItems = [];
 
                 bool CandleDateFilter(Candle candle) => candle.Date >= date.AddDays(-1 * period) && candle.Date <= date;
@@ -47,6 +47,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
                 var benchmarkItem = new CompareBenchmarkItem 
                 { 
+                    Date = date,
                     Ticker = KnownIndexTickers.MCFTR,
                     Yield = benchmarkYield.RoundTo(2),
                     Price = benchmarkCandles[^1].Close.RoundTo(4),
@@ -62,6 +63,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
                     var item = new CompareBenchmarkItem
                     {
+                        Date = date,
                         Ticker = ticker,
                         DeltaYieldBenchmark = deltaYieldBenchmark.RoundTo(2),
                         Yield = tickerYield.RoundTo(2),
