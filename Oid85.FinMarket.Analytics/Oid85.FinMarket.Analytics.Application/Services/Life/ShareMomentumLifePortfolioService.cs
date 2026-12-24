@@ -111,6 +111,6 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
         }
 
         private async Task<MoneyStatistics> GetMoneyStatisticsAsync() =>
-            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync("Momentum"));
+            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.Momentum));
     }
 }

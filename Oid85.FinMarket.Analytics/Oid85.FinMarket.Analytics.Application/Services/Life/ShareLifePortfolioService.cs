@@ -263,7 +263,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
         }
 
         private async Task<MoneyStatistics> GetMoneyStatisticsAsync() =>
-            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync("Share"));
+            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.Share));
 
         public async Task<LifePortfolioImportResponse> ImportPositionListAsync(LifePortfolioImportRequest request)
         {

@@ -171,6 +171,6 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
         }
 
         private async Task<MoneyStatistics> GetMoneyStatisticsAsync() =>
-            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync("ThreeEtf"));
+            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.ThreeEtf));
     }
 }
