@@ -73,13 +73,13 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 {
                     SummaryMoneyPortfolios =
                         [
-                            CreateSummaryMoneyPortfolio(bondLifePortfolioDescription, bondLifePortfolio.TotalSum, bondLifePortfolio.Money, 1000.0),
-                            CreateSummaryMoneyPortfolio(sharePortfolioDescription, sharePortfolio.TotalSum, sharePortfolio.Money, 1000.0),
-                            CreateSummaryMoneyPortfolio(shareMomentumPortfolioDescription, shareMomentumPortfolio.TotalSum, shareMomentumPortfolio.Money, 1000.0),
-                            CreateSummaryMoneyPortfolio(shareFollowTrendPortfolioDescription, shareFollowTrendPortfolio.TotalSum, shareFollowTrendPortfolio.Money, 1000.0),
-                            CreateSummaryMoneyPortfolio(etfFollowTrendPortfolioDescription, etfFollowTrendPortfolio.TotalSum, etfFollowTrendPortfolio.Money, 1000.0),
-                            CreateSummaryMoneyPortfolio(sevenEtfPortfolioDescription, sevenEtfPortfolio.TotalSum, sevenEtfPortfolio.Money, 100.0),
-                            CreateSummaryMoneyPortfolio(threeEtfPortfolioDescription, threeEtfPortfolio.TotalSum, threeEtfPortfolio.Money, 1000.0)
+                            CreateSummaryMoneyPortfolio(bondLifePortfolioDescription, bondLifePortfolio.TotalSum, bondLifePortfolio.Money, moneyLimit: 1000.0),
+                            CreateSummaryMoneyPortfolio(sharePortfolioDescription, sharePortfolio.TotalSum, sharePortfolio.Money, moneyLimit: 1000.0),
+                            CreateSummaryMoneyPortfolio(shareMomentumPortfolioDescription, shareMomentumPortfolio.TotalSum, shareMomentumPortfolio.Money, moneyLimit: 1000.0),
+                            CreateSummaryMoneyPortfolio(shareFollowTrendPortfolioDescription, shareFollowTrendPortfolio.TotalSum, shareFollowTrendPortfolio.Money, moneyLimit: 1000.0),
+                            CreateSummaryMoneyPortfolio(etfFollowTrendPortfolioDescription, etfFollowTrendPortfolio.TotalSum, etfFollowTrendPortfolio.Money, moneyLimit: 1000.0),
+                            CreateSummaryMoneyPortfolio(sevenEtfPortfolioDescription, sevenEtfPortfolio.TotalSum, sevenEtfPortfolio.Money, moneyLimit: 100.0),
+                            CreateSummaryMoneyPortfolio(threeEtfPortfolioDescription, threeEtfPortfolio.TotalSum, threeEtfPortfolio.Money, moneyLimit: 1000.0)
                         ],
                     Momentum = CreateSummaryStrategyPortfolio(shareMomentumPortfolioDescriptionWithUnitInfo, shareMomentumPortfolio, shareMomentumTickers, momentumData, instrumentData),
                     ShareWeekUltimateSmoother = CreateSummaryStrategyPortfolio(shareFollowTrendPortfolioDescriptionWithUnitInfo, shareFollowTrendPortfolio, shareFollowTrendTickers, ultimateSmootherDeltaData, instrumentData),
