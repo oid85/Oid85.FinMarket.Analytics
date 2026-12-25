@@ -1,12 +1,15 @@
-﻿using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
-using Oid85.FinMarket.Analytics.Application.Interfaces.ApiClients;
+﻿using Oid85.FinMarket.Analytics.Application.Interfaces.ApiClients;
+using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
+using Oid85.FinMarket.Analytics.Common.KnownConstants;
 using Oid85.FinMarket.Analytics.Common.Utils;
 using Oid85.FinMarket.Analytics.Core.Models;
+using Oid85.FinMarket.Analytics.Core.Responses.ApiClient;
 
 namespace Oid85.FinMarket.Analytics.Application.Services
 {
     public class DataServiceV2(
-        IStorageApiClient storageApiClient) 
+        IStorageApiClient storageApiClient,
+        IInstrumentService instrumentService) 
         : IDataServiceV2
     {
         private Dictionary<string, Instrument>? _instrumentData = null;
@@ -16,6 +19,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         private Dictionary<string, List<DateValue<double>>>? _weekUltimateSmootherData = null;
         private Dictionary<string, double>? _weekUltimateSmootherDeltaData = null;
         private Dictionary<string, double>? _momentumData = null;
+        private List<FundamentalParameter>? _fundamentalParameters = null;
 
         public async Task<Dictionary<string, List<Candle>>> GetCandleDataAsync(List<string> tickers)
         {
@@ -75,22 +79,13 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return _weekUltimateSmootherData;
         }
 
-        public async Task<Dictionary<string, Instrument>> GetInstrumentDataAsync(List<string> tickers)
+        public async Task<Dictionary<string, Instrument>> GetInstrumentDataAsync()
         {
             if (_instrumentData is not null)
                 return _instrumentData;
 
-            _instrumentData = (await storageApiClient.GetInstrumentListAsync(new())).Result.Instruments
-                .Where(x => tickers.Distinct().Contains(x.Ticker))
-                .ToDictionary(
-                k => k.Ticker,
-                v => new Instrument
-                {
-                    Ticker = v.Ticker,
-                    Name = v.Name,
-                    Type = v.Type,
-                    Lot = v.Lot
-                });
+            _instrumentData = (await instrumentService.GetInstrumentListAsync() ?? [])
+                .ToDictionary(k => k.Ticker, v => v);
 
             return _instrumentData;
         }
@@ -170,6 +165,11 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             }
 
             return _momentumData;
+        }
+
+        public Task<Dictionary<string, FundamentalCompanyData>> GetFundamentalDataAsync()
+        {
+            throw new NotImplementedException();
         }
 
         private async Task<List<Candle>> GetCandlesByTickerAsync(string ticker)
