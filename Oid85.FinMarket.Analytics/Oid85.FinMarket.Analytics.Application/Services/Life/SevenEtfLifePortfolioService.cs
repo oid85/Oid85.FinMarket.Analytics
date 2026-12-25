@@ -15,11 +15,14 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
         ITraderTinkoffOidApiClient traderTinkoffApiClient,
         IInstrumentService instrumentService,
         IDataService dataService,        
-        IMoneyRepository moneyRepository) 
+        IMoneyRepository moneyRepository,
+        IParameterRepository parameterRepository) 
         : ISevenEtfLifePortfolioService
     {
         public async Task<LifePortfolioResponse> GetPositionListAsync(LifePortfolioRequest request)
         {
+            var equityPeriod = int.Parse(await parameterRepository.GetParameterValueAsync("LifePortfolioEquityPeriodInDays") ?? "30");
+
             List<string> shareTickers = ["TITR", "TDIV", "TMOS", "TRND"];
             List<string> bondTickers = ["TOFZ", "TBRU"];
             List<string> goldTickers = ["TGLD", "GOLD"];
@@ -102,7 +105,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 Money = money,
                 PortfolioPositions = GetOrderedPositions(positions),
                 ClassActiveItems = GetOrderedClassActives(classActiveItems),
-                MoneyStatistics = await GetMoneyStatisticsAsync()
+                MoneyStatistics = await GetMoneyStatisticsAsync(equityPeriod)
             };
 
             double GetWeight(string ticker)
@@ -257,7 +260,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             return orderedItems;
         }
 
-        private async Task<MoneyStatistics> GetMoneyStatisticsAsync() =>
-            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.SevenEtf));
+        private async Task<MoneyStatistics> GetMoneyStatisticsAsync(int equityPeriod) =>
+            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.SevenEtf), equityPeriod);
     }
 }

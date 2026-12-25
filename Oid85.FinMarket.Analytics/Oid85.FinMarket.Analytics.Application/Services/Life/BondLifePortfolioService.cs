@@ -15,11 +15,14 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
     public class BondLifePortfolioService(
         ITraderTinkoffEldApiClient traderTinkoffApiClient,
         IInstrumentService instrumentService,        
-        IMoneyRepository moneyRepository) 
+        IMoneyRepository moneyRepository,
+        IParameterRepository parameterRepository) 
         : IBondLifePortfolioService
     {
         public async Task<LifeBondPortfolioResponse> GetPositionListAsync(LifePortfolioRequest request)
         {
+            var equityPeriod = int.Parse(await parameterRepository.GetParameterValueAsync("LifePortfolioEquityPeriodInDays") ?? "30");
+
             var portfolioResult = (await traderTinkoffApiClient.GetPortfolioInfoAsync(new () { AccountName = "Bonds" })).Result;
 
             var portfolioTickers = portfolioResult.Positions.Where(x => x.Size != 0).Select(x => x.Ticker).ToList();
@@ -33,7 +36,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             {
                 Money = money,
                 TotalSum = totalSum,
-                MoneyStatistics = await GetMoneyStatisticsAsync()
+                MoneyStatistics = await GetMoneyStatisticsAsync(equityPeriod)
             };
 
             List<(Emitent Emitent, PositionData Position)> positionsWithEmitent = [];
@@ -165,7 +168,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 }
             }
 
-        private async Task<MoneyStatistics> GetMoneyStatisticsAsync() =>
-            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.Bond));
+        private async Task<MoneyStatistics> GetMoneyStatisticsAsync(int equityPeriod) =>
+            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.Bond), equityPeriod);
     }
 }

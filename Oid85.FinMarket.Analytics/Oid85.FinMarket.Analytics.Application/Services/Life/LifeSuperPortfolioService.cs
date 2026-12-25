@@ -17,11 +17,14 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
         ISevenEtfLifePortfolioService sevenEtfLifePortfolioService,
         IEtfFollowTrendLifePortfolioService etfFollowTrendLifePortfolioService,
         ILifePortfolioRepository lifePortfolioRepository,
-        IMoneyRepository moneyRepository)
+        IMoneyRepository moneyRepository,
+        IParameterRepository parameterRepository)
         : ILifeSuperPortfolioService
     {
         public async Task<LifeSuperPortfolioResponse> GetLifeSuperPortfolioAsync(LifeSuperPortfolioRequest request)
         {
+            var equityPeriod = int.Parse(await parameterRepository.GetParameterValueAsync("LifePortfolioEquityPeriodInDays") ?? "30");
+
             var lifePortfolioData = (await lifePortfolioRepository.GetAsync()).ToDictionary(k => k.Name, v => v);
             
             var lifePortfolioItemData = lifePortfolioData.ToDictionary(
@@ -116,7 +119,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             {
                 TotalSum = totalSum,
                 Portfolios = orderedLifePortfolioItems,
-                MoneyStatistics = await GetMoneyStatisticsAsync()
+                MoneyStatistics = await GetMoneyStatisticsAsync(equityPeriod)
             };
         }
 
@@ -160,7 +163,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             return new();
         }
 
-        private async Task<MoneyStatistics> GetMoneyStatisticsAsync() =>
-            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.SuperPortfolio));
+        private async Task<MoneyStatistics> GetMoneyStatisticsAsync(int equityPeriod) =>
+            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.SuperPortfolio), equityPeriod);
     }
 }

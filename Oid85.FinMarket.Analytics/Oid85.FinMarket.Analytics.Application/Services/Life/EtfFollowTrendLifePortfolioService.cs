@@ -13,11 +13,14 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
     public class EtfFollowTrendLifePortfolioService(
         ITraderTinkoffOidApiClient traderTinkoffApiClient,
         IInstrumentService instrumentService,
-        IMoneyRepository moneyRepository)
+        IMoneyRepository moneyRepository,
+        IParameterRepository parameterRepository)
         : IEtfFollowTrendLifePortfolioService
     {
         public async Task<LifePortfolioResponse> GetPositionListAsync(LifePortfolioRequest request)
         {
+            var equityPeriod = int.Parse(await parameterRepository.GetParameterValueAsync("LifePortfolioEquityPeriodInDays") ?? "30");
+
             var lifePortfolioInfo = (await traderTinkoffApiClient.GetPortfolioInfoAsync(new() { AccountName = "ETF FollowTrend" })).Result;
 
             var portfolioPositionData = lifePortfolioInfo.Positions
@@ -69,7 +72,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 Money = money,
                 TotalSum = totalSum,
                 PortfolioPositions = GetOrderedPositions(positions, request.OrderField),
-                MoneyStatistics = await GetMoneyStatisticsAsync()
+                MoneyStatistics = await GetMoneyStatisticsAsync(equityPeriod)
             };
 
             static double GetWeight(string ticker) => 1.0;      
@@ -92,7 +95,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             return orderedPositions;
         }
 
-        private async Task<MoneyStatistics> GetMoneyStatisticsAsync() =>
-            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.EtfWeekUltimateSmoother));
+        private async Task<MoneyStatistics> GetMoneyStatisticsAsync(int equityPeriod) =>
+            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.EtfWeekUltimateSmoother), equityPeriod);
     }
 }

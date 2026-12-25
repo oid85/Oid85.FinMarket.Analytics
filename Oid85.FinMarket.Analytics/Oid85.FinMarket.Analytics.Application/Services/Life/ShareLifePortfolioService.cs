@@ -23,6 +23,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
     {
         public async Task<LifePortfolioResponse> GetPositionListAsync(LifePortfolioRequest request)
         {
+            var equityPeriod = int.Parse(await parameterRepository.GetParameterValueAsync("LifePortfolioEquityPeriodInDays") ?? "30");
+
             var keyRates = (await storageApiClient.GetKeyRateListAsync(new())).Result.KeyRates.OrderBy(x => x.Date).ToList();
             double currentKeyRate = keyRates.Last().Value ?? 0.0;
 
@@ -98,7 +100,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             {
                 TotalSum = totalSum,
                 PortfolioPositions = GetOrderedPositions(positions, request.OrderField),
-                MoneyStatistics = await GetMoneyStatisticsAsync()
+                MoneyStatistics = await GetMoneyStatisticsAsync(equityPeriod)
             };
 
             double GetMonthDeltaPercent(string ticker)
@@ -262,8 +264,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             return orderedPositions;
         }
 
-        private async Task<MoneyStatistics> GetMoneyStatisticsAsync() =>
-            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.Share));
+        private async Task<MoneyStatistics> GetMoneyStatisticsAsync(int equityPeriod) =>
+            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.Share), equityPeriod);
 
         public async Task<LifePortfolioImportResponse> ImportPositionListAsync(LifePortfolioImportRequest request)
         {

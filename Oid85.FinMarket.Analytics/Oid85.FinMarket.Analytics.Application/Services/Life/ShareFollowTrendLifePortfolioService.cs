@@ -13,11 +13,14 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
     public class ShareFollowTrendLifePortfolioService(        
         ITraderFinamApiClient traderFinamApiClient,
         IInstrumentService instrumentService,
-        IMoneyRepository moneyRepository)
+        IMoneyRepository moneyRepository,
+        IParameterRepository parameterRepository)
         : IShareFollowTrendLifePortfolioService
     {
         public async Task<LifePortfolioResponse> GetPositionListAsync(LifePortfolioRequest request)
         {
+            var equityPeriod = int.Parse(await parameterRepository.GetParameterValueAsync("LifePortfolioEquityPeriodInDays") ?? "30");
+
             var lifePortfolioInfo = (await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RN85G" })).Result;
 
             var portfolioPositionData = lifePortfolioInfo.Positions
@@ -71,7 +74,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 TotalSum = totalSum,
                 Money = Convert.ToDouble(lifePortfolioInfo.Money),
                 PortfolioPositions = GetOrderedPositions(positions, request.OrderField),
-                MoneyStatistics = await GetMoneyStatisticsAsync()
+                MoneyStatistics = await GetMoneyStatisticsAsync(equityPeriod)
             };
 
             double GetWeight(string ticker) => 1.0;
@@ -112,7 +115,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             return orderedPositions;
         }
 
-        private async Task<MoneyStatistics> GetMoneyStatisticsAsync() =>
-            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.ShareWeekUltimateSmoother));
+        private async Task<MoneyStatistics> GetMoneyStatisticsAsync(int equityPeriod) =>
+            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.ShareWeekUltimateSmoother), equityPeriod);
     }
 }

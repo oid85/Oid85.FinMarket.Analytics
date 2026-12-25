@@ -25,10 +25,18 @@ namespace Oid85.FinMarket.Analytics.Application.Services
     {
         public async Task<SummaryResponse> GetSummaryAsync(SummaryRequest request)
         {
-            List<string> shareTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("HighDividend") ?? string.Empty) ?? [];
-            List<string> etfTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("EtfTickers") ?? string.Empty) ?? [];
+            List<string> shareMomentumTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("ShareMomentumTickers") ?? string.Empty) ?? [];
+            List<string> shareFollowTrendTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("ShareFollowTrendTickers") ?? string.Empty) ?? [];
+            List<string> etfFollowTrendTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("EtfFollowTrendTickers") ?? string.Empty) ?? [];
 
-            List<string> tickers = [.. shareTickers, .. etfTickers];
+            List<string> allTickers = 
+                [
+                    .. shareMomentumTickers, 
+                    .. shareFollowTrendTickers, 
+                    .. etfFollowTrendTickers
+                ];
+
+            List<string> tickers = [.. allTickers.Distinct()];
 
             const int momentumPeriod = 30;
             const int ultimateSmootherPeriod = 8;
@@ -56,9 +64,9 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             string sevenEtfPortfolioDescription = lifePortfolios.Find(x => x.Name == KnownLifePortfolioNames.SevenEtf)?.Description ?? string.Empty;
             string threeEtfPortfolioDescription = lifePortfolios.Find(x => x.Name == KnownLifePortfolioNames.ThreeEtf)?.Description ?? string.Empty;
 
-            string shareMomentumPortfolioDescriptionWithUnitInfo = $"{shareMomentumPortfolioDescription}. Размер юнита: {shareMomentumPortfolio.TotalSum / 10.0:N2} руб.";
-            string shareFollowTrendPortfolioDescriptionWithUnitInfo = $"{shareFollowTrendPortfolioDescription}. Размер юнита: {shareFollowTrendPortfolio.TotalSum / shareTickers.Count:N2} руб.";
-            string etfFollowTrendPortfolioDescriptionWithUnitInfo = $"{etfFollowTrendPortfolioDescription}. Размер юнита: {etfFollowTrendPortfolio.TotalSum / etfTickers.Count:N2} руб.";
+            string shareMomentumPortfolioDescriptionWithUnitInfo = $"{shareMomentumPortfolioDescription}. Ребалансировка 1 и 16 числа. Размер юнита: {shareMomentumPortfolio.TotalSum / 10.0:N2} руб.";
+            string shareFollowTrendPortfolioDescriptionWithUnitInfo = $"{shareFollowTrendPortfolioDescription}. Вход в позиции по понедельникам. Размер юнита: {shareFollowTrendPortfolio.TotalSum / shareFollowTrendTickers.Count:N2} руб.";
+            string etfFollowTrendPortfolioDescriptionWithUnitInfo = $"{etfFollowTrendPortfolioDescription}. Вход в позиции по понедельникам. Размер юнита: {etfFollowTrendPortfolio.TotalSum / etfFollowTrendTickers.Count:N2} руб.";
 
             return 
                 new SummaryResponse
@@ -73,9 +81,9 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                             CreateSummaryMoneyPortfolio(sevenEtfPortfolioDescription, sevenEtfPortfolio.TotalSum, sevenEtfPortfolio.Money),
                             CreateSummaryMoneyPortfolio(threeEtfPortfolioDescription, threeEtfPortfolio.TotalSum, threeEtfPortfolio.Money)
                         ],
-                    Momentum = CreateSummaryStrategyPortfolio(shareMomentumPortfolioDescriptionWithUnitInfo, shareMomentumPortfolio, shareTickers, momentumData, instrumentData),
-                    ShareWeekUltimateSmoother = CreateSummaryStrategyPortfolio(shareFollowTrendPortfolioDescriptionWithUnitInfo, shareFollowTrendPortfolio, shareTickers, ultimateSmootherDeltaData, instrumentData),
-                    EtfWeekUltimateSmoother = CreateSummaryStrategyPortfolio(etfFollowTrendPortfolioDescriptionWithUnitInfo, etfFollowTrendPortfolio, etfTickers, ultimateSmootherDeltaData, instrumentData),
+                    Momentum = CreateSummaryStrategyPortfolio(shareMomentumPortfolioDescriptionWithUnitInfo, shareMomentumPortfolio, shareMomentumTickers, momentumData, instrumentData),
+                    ShareWeekUltimateSmoother = CreateSummaryStrategyPortfolio(shareFollowTrendPortfolioDescriptionWithUnitInfo, shareFollowTrendPortfolio, shareFollowTrendTickers, ultimateSmootherDeltaData, instrumentData),
+                    EtfWeekUltimateSmoother = CreateSummaryStrategyPortfolio(etfFollowTrendPortfolioDescriptionWithUnitInfo, etfFollowTrendPortfolio, etfFollowTrendTickers, ultimateSmootherDeltaData, instrumentData),
                     Share = CreateSummaryBalancePortfolio(sharePortfolioDescription, sharePortfolio, instrumentData),
                     SevenEtf = CreateSummaryBalancePortfolio(sevenEtfPortfolioDescription, sevenEtfPortfolio, instrumentData),
                     ThreeEtf = CreateSummaryBalancePortfolio(threeEtfPortfolioDescription, threeEtfPortfolio, instrumentData)
