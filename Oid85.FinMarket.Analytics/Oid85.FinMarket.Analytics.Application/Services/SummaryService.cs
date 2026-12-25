@@ -97,10 +97,10 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 Description = description,
                 TotalSum = totalSum,
                 Money = money,
-                ColorFill = GetColorFill()
+                ColorFill = GetColorFill(money, moneyLimit)
             };
 
-            string GetColorFill()
+            static string GetColorFill(double money, double moneyLimit)
             {
                 if (money >= moneyLimit) return KnownColors.Green;
                 if (money >= 0.0) return KnownColors.LightGreen;
