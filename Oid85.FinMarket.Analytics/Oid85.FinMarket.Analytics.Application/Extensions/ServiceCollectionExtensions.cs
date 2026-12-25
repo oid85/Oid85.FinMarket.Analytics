@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddScoped<IDataService, DataService>();
         services.AddScoped<IDataServiceV2, DataServiceV2>();
+        services.AddScoped<IFundamentalDataService, FundamentalDataService>();
         services.AddScoped<ITrendDynamicService, TrendDynamicService>();
         services.AddScoped<IWeekTrendDynamicService, WeekTrendDynamicService>();
 		services.AddScoped<ICompareBenchmarkService, CompareBenchmarkService>();

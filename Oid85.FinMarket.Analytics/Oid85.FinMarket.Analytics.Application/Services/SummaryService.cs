@@ -73,13 +73,13 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 {
                     SummaryMoneyPortfolios =
                         [
-                            CreateSummaryMoneyPortfolio(bondLifePortfolioDescription, bondLifePortfolio.TotalSum, bondLifePortfolio.Money),
-                            CreateSummaryMoneyPortfolio(sharePortfolioDescription, sharePortfolio.TotalSum, sharePortfolio.Money),
-                            CreateSummaryMoneyPortfolio(shareMomentumPortfolioDescription, shareMomentumPortfolio.TotalSum, shareMomentumPortfolio.Money),
-                            CreateSummaryMoneyPortfolio(shareFollowTrendPortfolioDescription, shareFollowTrendPortfolio.TotalSum, shareFollowTrendPortfolio.Money),
-                            CreateSummaryMoneyPortfolio(etfFollowTrendPortfolioDescription, etfFollowTrendPortfolio.TotalSum, etfFollowTrendPortfolio.Money),
-                            CreateSummaryMoneyPortfolio(sevenEtfPortfolioDescription, sevenEtfPortfolio.TotalSum, sevenEtfPortfolio.Money),
-                            CreateSummaryMoneyPortfolio(threeEtfPortfolioDescription, threeEtfPortfolio.TotalSum, threeEtfPortfolio.Money)
+                            CreateSummaryMoneyPortfolio(bondLifePortfolioDescription, bondLifePortfolio.TotalSum, bondLifePortfolio.Money, 1000.0),
+                            CreateSummaryMoneyPortfolio(sharePortfolioDescription, sharePortfolio.TotalSum, sharePortfolio.Money, 1000.0),
+                            CreateSummaryMoneyPortfolio(shareMomentumPortfolioDescription, shareMomentumPortfolio.TotalSum, shareMomentumPortfolio.Money, 1000.0),
+                            CreateSummaryMoneyPortfolio(shareFollowTrendPortfolioDescription, shareFollowTrendPortfolio.TotalSum, shareFollowTrendPortfolio.Money, 1000.0),
+                            CreateSummaryMoneyPortfolio(etfFollowTrendPortfolioDescription, etfFollowTrendPortfolio.TotalSum, etfFollowTrendPortfolio.Money, 1000.0),
+                            CreateSummaryMoneyPortfolio(sevenEtfPortfolioDescription, sevenEtfPortfolio.TotalSum, sevenEtfPortfolio.Money, 100.0),
+                            CreateSummaryMoneyPortfolio(threeEtfPortfolioDescription, threeEtfPortfolio.TotalSum, threeEtfPortfolio.Money, 1000.0)
                         ],
                     Momentum = CreateSummaryStrategyPortfolio(shareMomentumPortfolioDescriptionWithUnitInfo, shareMomentumPortfolio, shareMomentumTickers, momentumData, instrumentData),
                     ShareWeekUltimateSmoother = CreateSummaryStrategyPortfolio(shareFollowTrendPortfolioDescriptionWithUnitInfo, shareFollowTrendPortfolio, shareFollowTrendTickers, ultimateSmootherDeltaData, instrumentData),
@@ -90,19 +90,23 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 };
         }
 
-        private static SummaryMoneyPortfolio CreateSummaryMoneyPortfolio(string description, double totalSum, double money) =>
-            new()
+        private static SummaryMoneyPortfolio CreateSummaryMoneyPortfolio(string description, double totalSum, double money, double moneyLimit)
+        {
+            return new()
             {
                 Description = description,
                 TotalSum = totalSum,
                 Money = money,
-                ColorFill = money switch
-                {
-                    > 1000.0 => KnownColors.Green,
-                    >= 0.0 => KnownColors.LightGreen,
-                    _ => KnownColors.LightRed
-                }
+                ColorFill = GetColorFill()
             };
+
+            string GetColorFill()
+            {
+                if (money >= moneyLimit) return KnownColors.Green;
+                if (money >= 0.0) return KnownColors.LightGreen;
+                return KnownColors.LightRed;
+            }
+        }
 
         private static SummaryStrategyPortfolio CreateSummaryStrategyPortfolio(
             string description, 
