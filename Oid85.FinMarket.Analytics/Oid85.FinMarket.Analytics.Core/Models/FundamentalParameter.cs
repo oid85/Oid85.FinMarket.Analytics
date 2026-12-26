@@ -5,26 +5,11 @@ namespace Oid85.FinMarket.Analytics.Core.Models
     /// <summary>
     /// Фундаментальный параметр
     /// </summary>
-    public class FundamentalParameter : BaseModel
+    public class FundamentalParameter
     {
-        /// <summary>
-        /// Тикер
-        /// </summary>
-        public string Ticker { get; set; }
-
-        /// <summary>
-        /// Тип параметра
-        /// </summary>
-        public string Type { get; set; }
-
-        /// <summary>
-        /// Период
-        /// </summary>
-        public string Period { get; set; }
-
-        /// <summary>
-        /// Значение
-        /// </summary>
+        public string Ticker { get; set; } = string.Empty;
+        public string Type { get; set; } = string.Empty;
+        public string Period { get; set; } = string.Empty;
         public double Value { get; set; }
     }
 }

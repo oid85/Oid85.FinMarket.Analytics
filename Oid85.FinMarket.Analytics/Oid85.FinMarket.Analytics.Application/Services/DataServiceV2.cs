@@ -1,4 +1,4 @@
-﻿using Oid85.FinMarket.Analytics.Application.Helpers.Fundamental;
+﻿using Oid85.FinMarket.Analytics.Application.Helpers;
 using Oid85.FinMarket.Analytics.Application.Interfaces.ApiClients;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Repositories;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
@@ -171,10 +171,10 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
         public async Task<Dictionary<string, FundamentalCompanyData>> GetFundamentalDataAsync(List<string> tickers)
         {
-            List<string> periods = [.. (await parameterRepository.GetParameterValueAsync(KnownParameters.Periods))!.Split(';'), string.Empty];
+            List<string> periods = [.. (await parameterRepository.GetParameterValueAsync(KnownParameters.Periods))!.Split(';').OrderBy(x => x)];
 
             var fundamentalParameterSet =
-                (await storageApiClient.GetFundamentalParameterListAsync(new() { Periods = periods })).Result.FundamentalParameters
+                (await storageApiClient.GetFundamentalParameterListAsync(new() { Periods = [.. periods, string.Empty] })).Result.FundamentalParameters
                 .Select(x => new FundamentalParameter { Period = x.Period, Ticker = x.Ticker, Type = x.Type, Value = x.Value })
                 .ToHashSet();
 
@@ -193,10 +193,10 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 {
                     Ticker = ticker,
                     CompanyName = instrument?.Name ?? string.Empty,
-                    CompanySector = instrument?.Sector ?? string.Empty,                    
+                    CompanySector = instrument?.Sector ?? string.Empty
                 };
 
-                fundamentalParameter.Parameters.TryAdd(KnownFundamentalParameterTypes.NetProfit, NetProfitHelper.CreateNetProfit(fundamentalParameterTickerSet, periods));
+                fundamentalParameter.Parameters.TryAdd(KnownFundamentalParameterTypes.NetProfit, FundamentalNetProfitHelper.CreateNetProfit(fundamentalParameterTickerSet, periods));
 
                 fundamentalData[ticker] = fundamentalParameter;
             }
