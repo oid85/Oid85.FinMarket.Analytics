@@ -1,4 +1,6 @@
-﻿using Oid85.FinMarket.Analytics.Application.Interfaces.ApiClients;
+﻿using Oid85.FinMarket.Analytics.Application.Helpers.Fundamental;
+using Oid85.FinMarket.Analytics.Application.Interfaces.ApiClients;
+using Oid85.FinMarket.Analytics.Application.Interfaces.Repositories;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
 using Oid85.FinMarket.Analytics.Common.KnownConstants;
 using Oid85.FinMarket.Analytics.Common.Utils;
@@ -9,7 +11,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 {
     public class DataServiceV2(
         IStorageApiClient storageApiClient,
-        IInstrumentService instrumentService) 
+        IInstrumentService instrumentService,
+        IParameterRepository parameterRepository) 
         : IDataServiceV2
     {
         private Dictionary<string, Instrument>? _instrumentData = null;
@@ -19,7 +22,6 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         private Dictionary<string, List<DateValue<double>>>? _weekUltimateSmootherData = null;
         private Dictionary<string, double>? _weekUltimateSmootherDeltaData = null;
         private Dictionary<string, double>? _momentumData = null;
-        private List<FundamentalParameter>? _fundamentalParameters = null;
 
         public async Task<Dictionary<string, List<Candle>>> GetCandleDataAsync(List<string> tickers)
         {
@@ -167,9 +169,39 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return _momentumData;
         }
 
-        public Task<Dictionary<string, FundamentalCompanyData>> GetFundamentalDataAsync()
+        public async Task<Dictionary<string, FundamentalCompanyData>> GetFundamentalDataAsync(List<string> tickers)
         {
-            throw new NotImplementedException();
+            List<string> periods = [.. (await parameterRepository.GetParameterValueAsync(KnownParameters.Periods))!.Split(';'), string.Empty];
+
+            var fundamentalParameterSet =
+                (await storageApiClient.GetFundamentalParameterListAsync(new() { Periods = periods })).Result.FundamentalParameters
+                .Select(x => new FundamentalParameter { Period = x.Period, Ticker = x.Ticker, Type = x.Type, Value = x.Value })
+                .ToHashSet();
+
+            var fundamentalData = tickers.ToDictionary(k => k, v => new FundamentalCompanyData { Ticker = v });
+            var instrumentData = await GetInstrumentDataAsync();
+            var candleData = await GetCandleDataAsync(tickers);
+
+            foreach (var ticker in tickers)
+            {
+                instrumentData.TryGetValue(ticker, out var instrument);
+                candleData.TryGetValue(ticker, out var candles);
+
+                var fundamentalParameterTickerSet = fundamentalParameterSet.Where(x => x.Ticker == ticker).ToHashSet();
+
+                var fundamentalParameter = new FundamentalCompanyData
+                {
+                    Ticker = ticker,
+                    CompanyName = instrument?.Name ?? string.Empty,
+                    CompanySector = instrument?.Sector ?? string.Empty,                    
+                };
+
+                fundamentalParameter.Parameters.TryAdd(KnownFundamentalParameterTypes.NetProfit, NetProfitHelper.CreateNetProfit(fundamentalParameterTickerSet, periods));
+
+                fundamentalData[ticker] = fundamentalParameter;
+            }
+
+            return fundamentalData;
         }
 
         private async Task<List<Candle>> GetCandlesByTickerAsync(string ticker)

@@ -5,7 +5,7 @@
         public string Ticker { get; set; } = string.Empty;
         public string CompanyName { get; set; } = string.Empty;
         public string CompanySector { get; set; } = string.Empty;
-        public string CompanyDescription { get; set; } = string.Empty;
+        public string CompanyDescription { get; set; } = string.Empty;        
         public double Price { get; set; }
         public string ColorFill { get; set; } = string.Empty;
         public double Rating { get; set; }
@@ -20,8 +20,8 @@
         public string ColorFill { get; set; } = string.Empty;
         public double Ratio { get; set; }
         public string RatioDescription { get; set; } = string.Empty;
-        public int ActialYear { get; set; }
-        public double ActialValue { get; set; }
+        public int ActualYear { get; set; }
+        public double ActualValue { get; set; }
         public Dictionary<int, double> HistoryValues { get; set; } = [];
     }
 }

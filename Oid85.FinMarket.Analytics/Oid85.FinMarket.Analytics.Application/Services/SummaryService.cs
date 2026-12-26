@@ -41,7 +41,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             const int momentumPeriod = 30;
             const int ultimateSmootherPeriod = 8;
 
-            var instrumentData = await dataService.GetInstrumentDataAsync(tickers);
+            var instrumentData = await dataService.GetInstrumentDataAsync();
 
             var momentumData = await dataService.GetMomentumDataAsync(tickers, momentumPeriod);
             var ultimateSmootherDeltaData = await dataService.GetWeekUltimateSmootherDeltaDataAsync(tickers, ultimateSmootherPeriod);

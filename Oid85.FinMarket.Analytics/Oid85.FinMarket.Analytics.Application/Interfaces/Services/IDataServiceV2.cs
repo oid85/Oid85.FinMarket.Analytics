@@ -11,6 +11,6 @@ namespace Oid85.FinMarket.Analytics.Application.Interfaces.Services
         Task<Dictionary<string, List<DateValue<double>>>> GetWeekUltimateSmootherDataAsync(List<string> tickers, int period);
         Task<Dictionary<string, double>> GetWeekUltimateSmootherDeltaDataAsync(List<string> tickers, int period);
         Task<Dictionary<string, double>> GetMomentumDataAsync(List<string> tickers, int period);
-        Task<Dictionary<string, FundamentalCompanyData>> GetFundamentalDataAsync();
+        Task<Dictionary<string, FundamentalCompanyData>> GetFundamentalDataAsync(List<string> tickers);
     }
 }

@@ -25,6 +25,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
 
             var portfolioResult = (await traderTinkoffApiClient.GetPortfolioInfoAsync(new () { AccountName = "Bonds" })).Result;
 
+            if (portfolioResult is null) return new();
+
             var portfolioTickers = portfolioResult.Positions.Where(x => x.Size != 0).Select(x => x.Ticker).ToList();
 
             var emitents = (await instrumentService.GetStorageEmitentsAsync()) ?? [];

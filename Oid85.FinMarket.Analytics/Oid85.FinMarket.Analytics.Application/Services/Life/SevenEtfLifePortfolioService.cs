@@ -32,6 +32,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             var portfolioResponse = await traderTinkoffApiClient.GetPortfolioInfoAsync(
                 new TinkoffPortfolioInfoRequest { AccountName = "ETF" });
 
+            if (portfolioResponse.Result is null) return new();
+
             var portfolioPositionData = portfolioResponse.Result.Positions
                 .Where(x => x.Size != 0)
                 .ToDictionary(k => k.Ticker, v => v);
