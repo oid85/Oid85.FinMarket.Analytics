@@ -64,7 +64,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             string sevenEtfPortfolioDescription = lifePortfolios.Find(x => x.Name == KnownLifePortfolioNames.SevenEtf)?.Description ?? string.Empty;
             string threeEtfPortfolioDescription = lifePortfolios.Find(x => x.Name == KnownLifePortfolioNames.ThreeEtf)?.Description ?? string.Empty;
 
-            string shareMomentumPortfolioDescriptionWithUnitInfo = $"{shareMomentumPortfolioDescription}. Ребалансировка 1 и 16 числа. Размер юнита: {shareMomentumPortfolio.TotalSum / 10.0:N2} руб.";
+            int countMomentumTopTickers = 10;
+            string shareMomentumPortfolioDescriptionWithUnitInfo = $"{shareMomentumPortfolioDescription}. Ребалансировка 1 и 16 числа. Размер юнита: {shareMomentumPortfolio.TotalSum / countMomentumTopTickers:N2} руб.";
             string shareFollowTrendPortfolioDescriptionWithUnitInfo = $"{shareFollowTrendPortfolioDescription}. Вход в позиции по понедельникам. Размер юнита: {shareFollowTrendPortfolio.TotalSum / shareFollowTrendTickers.Count:N2} руб.";
             string etfFollowTrendPortfolioDescriptionWithUnitInfo = $"{etfFollowTrendPortfolioDescription}. Вход в позиции по понедельникам. Размер юнита: {etfFollowTrendPortfolio.TotalSum / etfFollowTrendTickers.Count:N2} руб.";
 
@@ -73,13 +74,13 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 {
                     SummaryMoneyPortfolios =
                         [
-                            CreateSummaryMoneyPortfolio(bondLifePortfolioDescription, bondLifePortfolio.TotalSum, bondLifePortfolio.Money, moneyLimit: 1000.0),
-                            CreateSummaryMoneyPortfolio(sharePortfolioDescription, sharePortfolio.TotalSum, sharePortfolio.Money, moneyLimit: 1000.0),
-                            CreateSummaryMoneyPortfolio(shareMomentumPortfolioDescription, shareMomentumPortfolio.TotalSum, shareMomentumPortfolio.Money, moneyLimit: 1000.0),
-                            CreateSummaryMoneyPortfolio(shareFollowTrendPortfolioDescription, shareFollowTrendPortfolio.TotalSum, shareFollowTrendPortfolio.Money, moneyLimit: 1000.0),
-                            CreateSummaryMoneyPortfolio(etfFollowTrendPortfolioDescription, etfFollowTrendPortfolio.TotalSum, etfFollowTrendPortfolio.Money, moneyLimit: 1000.0),
+                            CreateSummaryMoneyPortfolio(bondLifePortfolioDescription, bondLifePortfolio.TotalSum, bondLifePortfolio.Money, moneyLimit: 1_000.0),
+                            CreateSummaryMoneyPortfolio(sharePortfolioDescription, sharePortfolio.TotalSum, sharePortfolio.Money, moneyLimit: 1_000.0),
+                            CreateSummaryMoneyPortfolio(shareMomentumPortfolioDescription, shareMomentumPortfolio.TotalSum, shareMomentumPortfolio.Money, moneyLimit: 1_000.0),
+                            CreateSummaryMoneyPortfolio(shareFollowTrendPortfolioDescription, shareFollowTrendPortfolio.TotalSum, shareFollowTrendPortfolio.Money, moneyLimit: 1_000.0),
+                            CreateSummaryMoneyPortfolio(etfFollowTrendPortfolioDescription, etfFollowTrendPortfolio.TotalSum, etfFollowTrendPortfolio.Money, moneyLimit: 1_000.0),
                             CreateSummaryMoneyPortfolio(sevenEtfPortfolioDescription, sevenEtfPortfolio.TotalSum, sevenEtfPortfolio.Money, moneyLimit: 100.0),
-                            CreateSummaryMoneyPortfolio(threeEtfPortfolioDescription, threeEtfPortfolio.TotalSum, threeEtfPortfolio.Money, moneyLimit: 1000.0)
+                            CreateSummaryMoneyPortfolio(threeEtfPortfolioDescription, threeEtfPortfolio.TotalSum, threeEtfPortfolio.Money, moneyLimit: 1_000.0)
                         ],
                     Momentum = CreateSummaryStrategyPortfolio(shareMomentumPortfolioDescriptionWithUnitInfo, shareMomentumPortfolio, shareMomentumTickers, momentumData, instrumentData),
                     ShareWeekUltimateSmoother = CreateSummaryStrategyPortfolio(shareFollowTrendPortfolioDescriptionWithUnitInfo, shareFollowTrendPortfolio, shareFollowTrendTickers, ultimateSmootherDeltaData, instrumentData),
@@ -162,8 +163,13 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             {
                 Description = description,
                 PositionTickers = [
-                    .. lifePortfolioResponse.PortfolioPositions.Select(x => new SummaryPositionTicker { Ticker = x.Ticker, Name = GetInstrumentName(instrumentData, x.Ticker), ColorFill = x.ColorFill })
-                    ]
+                    .. lifePortfolioResponse.PortfolioPositions.Select(x => 
+                        new SummaryPositionTicker 
+                        { 
+                            Ticker = x.Ticker, 
+                            Name = GetInstrumentName(instrumentData, x.Ticker), 
+                            ColorFill = x.ColorFill 
+                        })]
             };
 
         private static string GetInstrumentName(Dictionary<string, Instrument> instrumentData, string ticker)
