@@ -109,19 +109,13 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         }
 
         private static SummaryStrategyPortfolio CreateSummaryStrategyPortfolio(
-            string description, 
-            LifePortfolioResponse lifePortfolioResponse, 
+            string description,
+            LifePortfolioResponse lifePortfolioResponse,
             List<string> tickers,
             Dictionary<string, double> data,
-            Dictionary<string, Instrument> instrumentData) => 
-            new()
-            {
-                Description = description,
-                PositionTickers = [
-                    .. lifePortfolioResponse.PortfolioPositions.Where(x => x.Ticker != "TMON" && x.Ticker != "FMMM").Select(x => new SummaryPositionTicker { Ticker = x.Ticker, Name = GetInstrumentName(instrumentData, x.Ticker), ColorFill = x.ColorFill }),
-                    .. lifePortfolioResponse.PortfolioPositions.Where(x => x.Ticker == "TMON" || x.Ticker == "FMMM").Select(x => new SummaryPositionTicker { Ticker = x.Ticker, Name = GetInstrumentName(instrumentData, x.Ticker), ColorFill = x.ColorFill })
-                    ],
-                Signals = [.. tickers
+            Dictionary<string, Instrument> instrumentData)
+        {
+            List<SummaryStrategySignal> signals = [.. tickers
                     .Select(x =>
                     new SummaryStrategySignal
                     {
@@ -136,8 +130,29 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                         }
                     })
                     .Where(x => x.Delta != 0.0)
-                    .OrderByDescending(x => x.Delta)]
+                    .OrderByDescending(x => x.Delta)];
+
+            List<string> positionTickers = [.. lifePortfolioResponse.PortfolioPositions.Select(x => x.Ticker)];
+
+            List<SummaryPositionTicker> summaryPositionTickers = [];
+
+            foreach (var signal in signals)
+                if (positionTickers.Contains(signal.Ticker))
+                    summaryPositionTickers.Add(
+                        new SummaryPositionTicker
+                        {
+                            Ticker = signal.Ticker,
+                            Name = GetInstrumentName(instrumentData, signal.Ticker),
+                            ColorFill = signal.ColorFill
+                        });
+
+            return new()
+            {
+                Description = description,
+                PositionTickers = summaryPositionTickers,
+                Signals = signals
             };
+        }
 
         private static SummaryBalancePortfolio CreateSummaryBalancePortfolio(
             string description,

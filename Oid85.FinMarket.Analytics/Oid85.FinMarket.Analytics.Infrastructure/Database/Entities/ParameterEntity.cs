@@ -7,14 +7,8 @@ namespace Oid85.FinMarket.Analytics.Infrastructure.Database.Entities
     /// </summary>
     public class ParameterEntity : BaseEntity
     {
-        /// <summary>
-        /// Наименование
-        /// </summary>
-        public string Name { get; set; }
-
-        /// <summary>
-        /// Значение
-        /// </summary>
-        public string Value { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string Value { get; set; } = string.Empty;
     }
 }

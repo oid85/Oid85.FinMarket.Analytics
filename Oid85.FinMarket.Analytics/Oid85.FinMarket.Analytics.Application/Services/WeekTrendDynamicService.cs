@@ -101,7 +101,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 if (candles.Count == 0)
                     return new WeekDeltaDataItem { Delta = null };
 
-                double firstPrice = candles.First().Close;
+                double firstPrice = candles.First().Open;
                 double lastPrice = candles.Last().Close;
 
                 double delta = (lastPrice - firstPrice) / firstPrice * 100.0;

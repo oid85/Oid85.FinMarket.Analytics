@@ -5,6 +5,7 @@ public static class KnownParameters
     public const string TotalSum = "TotalSum";    
     public const string Periods = "Periods";
     public const string TTMYear = "TTMYear";
+    public const string CalculateRatioPeriod = "CalculateRatioPeriod";
     public const string SnowballHoldingsFilePath = "SnowballHoldingsFilePath";
     public const string DiagramPeriodLongYears = "DiagramPeriodLongYears";
     public const string DiagramPeriodShortYears = "DiagramPeriodShortYears";

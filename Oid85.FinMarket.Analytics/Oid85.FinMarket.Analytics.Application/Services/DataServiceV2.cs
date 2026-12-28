@@ -171,6 +171,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
         public async Task<Dictionary<string, FundamentalCompanyData>> GetFundamentalDataAsync(List<string> tickers)
         {
+            string calculateRatioPeriod = await parameterRepository.GetParameterValueAsync(KnownParameters.CalculateRatioPeriod) ?? DateTime.Today.Year.ToString();
             List<string> periods = [.. (await parameterRepository.GetParameterValueAsync(KnownParameters.Periods))!.Split(';').OrderBy(x => x)];
 
             var fundamentalParameterSet =
@@ -193,10 +194,11 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 {
                     Ticker = ticker,
                     CompanyName = instrument?.Name ?? string.Empty,
-                    CompanySector = instrument?.Sector ?? string.Empty
+                    CompanySector = instrument?.Sector ?? string.Empty,
+                    Price = candles is null || candles.Count == 0 ? null : candles[^1].Close
                 };
 
-                fundamentalParameter.Parameters.TryAdd(KnownFundamentalParameterTypes.NetProfit, FundamentalNetProfitHelper.CreateNetProfit(fundamentalParameterTickerSet, periods));
+                fundamentalParameter.Parameters.TryAdd(KnownFundamentalParameterTypes.NetProfit, FundamentalNetProfitHelper.CreateNetProfit(fundamentalParameterTickerSet, periods, calculateRatioPeriod));
 
                 fundamentalData[ticker] = fundamentalParameter;
             }
