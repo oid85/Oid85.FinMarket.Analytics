@@ -1,11 +1,11 @@
-﻿using Oid85.FinMarket.Analytics.Application.Helpers;
+﻿using Newtonsoft.Json.Linq;
+using Oid85.FinMarket.Analytics.Application.Helpers;
 using Oid85.FinMarket.Analytics.Application.Interfaces.ApiClients;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Repositories;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
 using Oid85.FinMarket.Analytics.Common.KnownConstants;
 using Oid85.FinMarket.Analytics.Common.Utils;
 using Oid85.FinMarket.Analytics.Core.Models;
-using Oid85.FinMarket.Analytics.Core.Responses.ApiClient;
 
 namespace Oid85.FinMarket.Analytics.Application.Services
 {
@@ -21,7 +21,19 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         private Dictionary<string, List<DateValue<double>>>? _ultimateSmootherData = null;
         private Dictionary<string, List<DateValue<double>>>? _weekUltimateSmootherData = null;
         private Dictionary<string, double>? _weekUltimateSmootherDeltaData = null;
+        private Dictionary<string, List<DateValue<double>>>? _smaData = null;
         private Dictionary<string, double>? _momentumData = null;
+
+        public async Task<Dictionary<string, Instrument>> GetInstrumentDataAsync()
+        {
+            if (_instrumentData is not null)
+                return _instrumentData;
+
+            _instrumentData = (await instrumentService.GetInstrumentListAsync() ?? [])
+                .ToDictionary(k => k.Ticker, v => v);
+
+            return _instrumentData;
+        }
 
         public async Task<Dictionary<string, List<Candle>>> GetCandleDataAsync(List<string> tickers)
         {
@@ -81,17 +93,6 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return _weekUltimateSmootherData;
         }
 
-        public async Task<Dictionary<string, Instrument>> GetInstrumentDataAsync()
-        {
-            if (_instrumentData is not null)
-                return _instrumentData;
-
-            _instrumentData = (await instrumentService.GetInstrumentListAsync() ?? [])
-                .ToDictionary(k => k.Ticker, v => v);
-
-            return _instrumentData;
-        }
-
         public async Task<Dictionary<string, double>> GetWeekUltimateSmootherDeltaDataAsync(List<string> tickers, int period)
         {
             if (_weekUltimateSmootherDeltaData is not null)
@@ -116,13 +117,28 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                     _weekUltimateSmootherDeltaData.Add(ticker, 0.0);
                     continue;
                 }
-                
+
                 var deltaPercent = (values[^1] - values[^2]) / values[^2] * 100.0;
 
                 _weekUltimateSmootherDeltaData.Add(ticker, deltaPercent);
             }
 
             return _weekUltimateSmootherDeltaData;
+        }
+
+        public async Task<Dictionary<string, List<DateValue<double>>>> GetSmaDataAsync(List<string> tickers, int period)
+        {
+            if (_smaData is not null)
+                return _smaData;
+
+            _smaData = [];
+
+            var candleData = await GetCandleDataAsync(tickers);
+
+            foreach (var ticker in tickers.Distinct())
+                _smaData.Add(ticker, GetSmaValues(candleData[ticker], period));
+
+            return _smaData;
         }
 
         public async Task<Dictionary<string, double>> GetMomentumDataAsync(List<string> tickers, int period)
@@ -139,31 +155,23 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
             foreach (var ticker in tickers.Distinct())
             {
-                try
+                if (!candleData.ContainsKey(ticker))
                 {
-                    if (!candleData.ContainsKey(ticker))
-                    {
-                        _momentumData.Add(ticker, 0.0);
-                        continue;
-                    }
-
-                    var candles = candleData[ticker].Where(x => x.Date >= from && x.Date <= to).ToList();
-
-                    if (candles.Count < 2)
-                    {
-                        _momentumData.Add(ticker, 0.0);
-                        continue;
-                    }                    
-
-                    var deltaPercent = (candles[^1].Close - candles[0].Close) / candles[0].Close * 100.0;
-
-                    _momentumData.Add(ticker, deltaPercent);
+                    _momentumData.Add(ticker, 0.0);
+                    continue;
                 }
-                catch (Exception ex)
+
+                var candles = candleData[ticker].Where(x => x.Date >= from && x.Date <= to).ToList();
+
+                if (candles.Count < 2)
                 {
-
-                    throw;
+                    _momentumData.Add(ticker, 0.0);
+                    continue;
                 }
+
+                var deltaPercent = (candles[^1].Close - candles[0].Close) / candles[0].Close * 100.0;
+
+                _momentumData.Add(ticker, deltaPercent);
             }
 
             return _momentumData;
@@ -308,5 +316,11 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
             return result;
         }
+
+        public static List<DateValue<double>> GetSmaValues(List<Candle> candles, int period) =>
+            [.. candles.Select((_, i) => i - period < 0
+                ? new DateValue<double>() { Date = candles[i].Date, Value = 0.0 }
+                : new DateValue<double>() { Date = candles[i].Date, Value = candles.Skip(i - period + 1).Take(period).Average(x => x.Close) }
+            )];
     }
 }

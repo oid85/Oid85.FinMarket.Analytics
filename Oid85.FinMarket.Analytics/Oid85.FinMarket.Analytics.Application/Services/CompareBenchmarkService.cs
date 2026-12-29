@@ -1,4 +1,5 @@
-﻿using Oid85.FinMarket.Analytics.Application.Interfaces.Repositories;
+﻿using System.Text.Json;
+using Oid85.FinMarket.Analytics.Application.Interfaces.Repositories;
 using Oid85.FinMarket.Analytics.Application.Interfaces.Services;
 using Oid85.FinMarket.Analytics.Common.KnownConstants;
 using Oid85.FinMarket.Analytics.Common.Utils;
@@ -8,26 +9,28 @@ using Oid85.FinMarket.Analytics.Core.Responses;
 
 namespace Oid85.FinMarket.Analytics.Application.Services
 {
-    public class CompareBenchmarkService(
-        IFundamentalService fundamentalService,
+    public class CompareBenchmarkService(        
         IShareLifePositionRepository positionRepository,
+        IParameterRepository parameterRepository,
         IDataService dataService) 
         : ICompareBenchmarkService
     {
         public async Task<CompareBenchmarkResponse> GetCompareBenchmarkAsync(CompareBenchmarkRequest request)
         {
+            
+
             int period = 10;            
 
             var from = DateOnly.FromDateTime(DateTime.Today.AddDays(-30));
             var to = DateOnly.FromDateTime(DateTime.Today);
             var dates = DateUtils.GetDates(from, to);
-
-            var fundamentalRatings = (await fundamentalService.GetFundamentalRatingListAsync(new() { FilterType = "HighDividend" })).Items;
+            
+            List<string> compareBenchmarkTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("CompareBenchmarkTickers") ?? string.Empty) ?? [];
 
             List<string> tickerList = [
                     KnownIndexTickers.MCFTR,
                     .. (await positionRepository.GetAsync()).Select(x => x.Ticker),
-                    .. fundamentalRatings.Select(x => x.Ticker)
+                    .. compareBenchmarkTickers
                 ];
 
             var tickers = tickerList.Distinct().ToList();
