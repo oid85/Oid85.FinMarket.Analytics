@@ -21,7 +21,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDataServiceV2, DataServiceV2>();
         services.AddScoped<ITrendDynamicService, TrendDynamicService>();
         services.AddScoped<IWeekTrendDynamicService, WeekTrendDynamicService>();
-		services.AddScoped<ICompareBenchmarkService, CompareBenchmarkService>();
+        services.AddScoped<ICompareBenchmarkService, CompareBenchmarkService>();
+        services.AddScoped<ICompareSmaService, CompareSmaService>();
         services.AddScoped<ISummaryService, SummaryService>();
         services.AddScoped<IInstrumentService, InstrumentService>();
         services.AddScoped<IFundamentalService, FundamentalService>();

@@ -16,21 +16,19 @@ namespace Oid85.FinMarket.Analytics.Application.Services
         : ICompareBenchmarkService
     {
         public async Task<CompareBenchmarkResponse> GetCompareBenchmarkAsync(CompareBenchmarkRequest request)
-        {
-            
-
+        {            
             int period = 10;            
 
             var from = DateOnly.FromDateTime(DateTime.Today.AddDays(-30));
             var to = DateOnly.FromDateTime(DateTime.Today);
             var dates = DateUtils.GetDates(from, to);
             
-            List<string> compareBenchmarkTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("CompareBenchmarkTickers") ?? string.Empty) ?? [];
+            List<string> compareTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("CompareTickers") ?? string.Empty) ?? [];
 
             List<string> tickerList = [
                     KnownIndexTickers.MCFTR,
                     .. (await positionRepository.GetAsync()).Select(x => x.Ticker),
-                    .. compareBenchmarkTickers
+                    .. compareTickers
                 ];
 
             var tickers = tickerList.Distinct().ToList();
