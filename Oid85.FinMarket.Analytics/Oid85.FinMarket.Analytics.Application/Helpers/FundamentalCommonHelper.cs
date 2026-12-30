@@ -4,7 +4,7 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
 {
     public static class FundamentalCommonHelper
     {
-        public static (string? LastPeriod, double? LastValue, bool IsActual, Dictionary<string, double?> History) GetFields(
+        public static (string? LastPeriod, double? LastValue, bool IsActual, Dictionary<string, double?> HistoryParameters) GetFields(
             HashSet<FundamentalParameter> fundamentalParameterSet, List<string> periods, string parameterType)
         {
             var filteredParameters = fundamentalParameterSet.Where(x => x.Type == parameterType).ToList();
@@ -21,9 +21,8 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
         /// <summary>
         /// Отношение parameterType1 / parameterType2
         /// </summary>
-        public static (string? LastPeriod, double? LastValue, bool IsActual, Dictionary<string, double?> History) GetFields(
-            HashSet<FundamentalParameter> fundamentalParameterSet, List<string> periods,
-            string parameterType1, string parameterType2)
+        public static (string? LastPeriod, double? LastValue, bool IsActual, Dictionary<string, double?> HistoryParameters) GetFields(
+            HashSet<FundamentalParameter> fundamentalParameterSet, List<string> periods, string parameterType1, string parameterType2)
         {
             var filteredParameters1 = fundamentalParameterSet.Where(x => x.Type == parameterType1).ToList();
             var filteredParameters2 = fundamentalParameterSet.Where(x => x.Type == parameterType2).ToList();
@@ -45,6 +44,12 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
             bool isActual = lastPeriod == periods[^1];
 
             return (lastPeriod, lastValue, isActual, historyParameters);
+        }
+
+        public static (string ComparePeriod, double? CompareValue) GetCompareHistoryParameter(Dictionary<string, double?> historyParameters, string calculateRatioPeriod)
+        {
+            var compareParameter = historyParameters.Where(x => x.Value.HasValue).LastOrDefault(x => int.Parse(x.Key) >= int.Parse(calculateRatioPeriod));
+            return (ComparePeriod: compareParameter.Key, CompareValue: compareParameter.Value);
         }
 
         /// <summary>

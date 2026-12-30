@@ -202,7 +202,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 {
                     Ticker = ticker,
                     CompanyName = instrument?.Name ?? string.Empty,
-                    CompanySector = instrument?.Sector ?? string.Empty,
+                    Sector = instrument?.Sector ?? string.Empty,
                     Price = candles is null || candles.Count == 0 ? null : candles[^1].Close
                 };
 

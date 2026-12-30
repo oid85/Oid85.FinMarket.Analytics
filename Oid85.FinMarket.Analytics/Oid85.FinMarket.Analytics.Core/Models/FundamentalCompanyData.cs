@@ -7,7 +7,7 @@ namespace Oid85.FinMarket.Analytics.Core.Models
         public int Number { get; set; }
         public string Ticker { get; set; } = string.Empty;
         public string CompanyName { get; set; } = string.Empty;
-        public string CompanySector { get; set; } = string.Empty;     
+        public string Sector { get; set; } = string.Empty;     
         public double? Price { get; set; }
         public string ColorFill { get; set; } = KnownColors.White;
         public double Score { get; set; }
@@ -23,7 +23,6 @@ namespace Oid85.FinMarket.Analytics.Core.Models
         public string ColorFill { get; set; } = KnownColors.White;
         public double Score { get; set; }
         public string ScoreText { get; set; } = string.Empty;
-        public string ScoreShortText { get; set; } = string.Empty;
         public string? LastPeriod { get; set; } = string.Empty;
         public double? LastValue { get; set; }
         public bool IsActual { get; set; }

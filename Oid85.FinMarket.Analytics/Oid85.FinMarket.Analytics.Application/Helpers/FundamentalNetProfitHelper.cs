@@ -8,7 +8,7 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
         public static FundamentalCompanyParameter CreateNetProfit(HashSet<FundamentalParameter> fundamentalParameterSet, List<string> periods, string calculateRatioPeriod)
         {
             var (lastPeriod, lastValue, isActual, historyParameters) = FundamentalCommonHelper.GetFields(fundamentalParameterSet, periods, KnownFundamentalParameterTypes.NetProfit);
-            var (ratio, ratioText, ratioShortText, colorFill) = GetRatio(historyParameters, calculateRatioPeriod);
+            var (score, scoreText, colorFill) = GetScore(historyParameters, calculateRatioPeriod);
 
             return new FundamentalCompanyParameter
             {
@@ -19,22 +19,24 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
                 LastValue = lastValue,
                 IsActual = isActual,
                 History = historyParameters,
-                Score = ratio,
-                ScoreText = ratioText,
-                ScoreShortText = ratioShortText,
+                Score = score,
+                ScoreText = scoreText,
                 ColorFill = colorFill
             };
         }
 
-        public static (double Ratio, string RatioText, string RatioShortText, string ColorFill) GetRatio(Dictionary<string, double?> historyParameters, string calculateRatioPeriod)
+        public static (double Score, string ScoreText, string ColorFill) GetScore(Dictionary<string, double?> historyParameters, string calculateRatioPeriod)
         {
-            return (0.0, string.Empty, string.Empty, string.Empty);
-        }
+            var (comparePeriod, compareValue) = FundamentalCommonHelper.GetCompareHistoryParameter(historyParameters, calculateRatioPeriod);
 
-        public static (string ComparePeriod, double? CompareValue) GetCompareHistoryParameter(Dictionary<string, double?> historyParameters, string calculateRatioPeriod)
-        {
-            var compareParameter = historyParameters.Where(x => x.Value.HasValue).LastOrDefault(x => int.Parse(x.Key) >= int.Parse(calculateRatioPeriod));
-            return (compareParameter.Key, compareParameter.Value);
+            if (compareValue is null) return (Score: 0.0, ScoreText: string.Empty, ColorFill: string.Empty);
+            if (FundamentalCommonHelper.IsTwoYearUp(historyParameters, comparePeriod)) return (Score: 1.0, ScoreText: "✅ Рост чистой прибыли 2 года подряд", ColorFill: KnownColors.Green);
+            if (FundamentalCommonHelper.IsOneYearUp(historyParameters, comparePeriod)) return (Score: 0.9, ScoreText: "✅ Рост чистой прибыли", ColorFill: KnownColors.Green);
+            if (FundamentalCommonHelper.IsOneYearDown(historyParameters, comparePeriod)) return (Score: 0.75, ScoreText: "⚠️ Падение чистой прибыли", ColorFill: KnownColors.Yellow);
+            if (FundamentalCommonHelper.IsTwoYearDown(historyParameters, comparePeriod)) return (Score: 0.5, ScoreText: "❗ Падение чистой прибыли 2 года подряд", ColorFill: KnownColors.Red);
+            if (FundamentalCommonHelper.IsNegative(historyParameters, comparePeriod)) return (Score: 0.0, ScoreText: "❗ Отриц. чистая прибыль", ColorFill: KnownColors.Red);
+
+            return (Score: 0.0, ScoreText: string.Empty, ColorFill: string.Empty);
         }
     }
 }
