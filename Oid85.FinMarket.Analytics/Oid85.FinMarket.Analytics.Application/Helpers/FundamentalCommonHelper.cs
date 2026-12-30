@@ -18,6 +18,9 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
             return (lastPeriod, lastValue, isActual, historyParameters);
         }
 
+        /// <summary>
+        /// Отношение parameterType1 / parameterType2
+        /// </summary>
         public static (string? LastPeriod, double? LastValue, bool IsActual, Dictionary<string, double?> History) GetFields(
             HashSet<FundamentalParameter> fundamentalParameterSet, List<string> periods,
             string parameterType1, string parameterType2)
@@ -42,6 +45,70 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
             bool isActual = lastPeriod == periods[^1];
 
             return (lastPeriod, lastValue, isActual, historyParameters);
+        }
+
+        /// <summary>
+        /// Отрицательное значение
+        /// </summary>
+        public static bool IsNegative(Dictionary<string, double?> historyParameters, string сomparePeriod)
+        {
+            return false;
+        }
+
+        /// <summary>
+        /// Положительное значение
+        /// </summary>
+        public static bool IsPositive(Dictionary<string, double?> historyParameters, string сomparePeriod)
+        {
+            return false;
+        }
+
+        /// <summary>
+        /// Больше
+        /// </summary>
+        public static bool IsMore(Dictionary<string, double?> historyParameters, string сomparePeriod, double limitValuue)
+        {
+            return false;
+        }
+
+        /// <summary>
+        /// Меньше
+        /// </summary>
+        public static bool IsLess(Dictionary<string, double?> historyParameters, string сomparePeriod, double limitValuue)
+        {
+            return false;
+        }
+
+        /// <summary>
+        /// Рост значения по сравнению с пред. периодом
+        /// </summary>
+        public static bool IsOneYearUp(Dictionary<string, double?> historyParameters, string сomparePeriod)
+        {
+            return false;
+        }
+
+        /// <summary>
+        /// Рост значения 2 года подряд
+        /// </summary>
+        public static bool IsTwoYearUp(Dictionary<string, double?> historyParameters, string сomparePeriod)
+        {
+            return false;
+        }
+
+        /// <summary>
+        /// Падение значения по сравнению с пред. периодом
+        /// </summary>
+        public static bool IsOneYearDown(Dictionary<string, double?> historyParameters, string сomparePeriod)
+        {
+            return false;
+        }
+
+        /// <summary>
+        /// Падение значения 2 года подряд
+        /// </summary>
+        public static bool IsTwoYearDown(Dictionary<string, double?> historyParameters, string сomparePeriod)
+        {
+            return false;
         }
     }
 }

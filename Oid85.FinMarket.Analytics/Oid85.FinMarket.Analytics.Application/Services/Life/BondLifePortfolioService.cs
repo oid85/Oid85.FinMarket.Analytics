@@ -21,6 +21,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
     {
         public async Task<LifeBondPortfolioResponse> GetPositionListAsync(LifePortfolioRequest request)
         {
+            var rebalanceDeltaPercent = double.Parse(await parameterRepository.GetParameterValueAsync("RebalanceDeltaPercent") ?? "10");
             var equityPeriod = int.Parse(await parameterRepository.GetParameterValueAsync("LifePortfolioEquityPeriodInDays") ?? "30");
 
             var portfolioResult = (await traderTinkoffApiClient.GetPortfolioInfoAsync(new () { AccountName = "Bonds" })).Result;
@@ -147,28 +148,18 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
 
             string GetRecommendation(double deltaPercent)
             {
-                const double deltaLimit = 10.0;
-
-                return deltaPercent switch
-                {
-                    > deltaLimit => $"докупить",
-                    < -1 * deltaLimit => $"сократить",
-                    _ => string.Empty
-                };
+                if (deltaPercent > rebalanceDeltaPercent) return $"докупить";
+                if (deltaPercent < -1 * rebalanceDeltaPercent) return $"сократить";                
+                return string.Empty;
             }
 
             string GetColor(double deltaPercent)
             {
-                    const double deltaLimit = 10.0;
-
-                    return deltaPercent switch
-                    {
-                        > deltaLimit => KnownColors.LightYellow,
-                        < -1 * deltaLimit => KnownColors.LightYellow,
-                        _ => KnownColors.LightGreen
-                    };
-                }
+                if (deltaPercent > rebalanceDeltaPercent) return KnownColors.LightYellow;
+                if (deltaPercent < -1 * rebalanceDeltaPercent) return KnownColors.LightYellow;
+                return KnownColors.LightGreen;
             }
+        }
 
         private async Task<MoneyStatistics> GetMoneyStatisticsAsync(int equityPeriod) =>
             MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.Bond), equityPeriod);

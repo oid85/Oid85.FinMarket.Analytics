@@ -23,6 +23,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
     {
         public async Task<LifeSuperPortfolioResponse> GetLifeSuperPortfolioAsync(LifeSuperPortfolioRequest request)
         {
+            var rebalanceDeltaPercent = double.Parse(await parameterRepository.GetParameterValueAsync("RebalanceDeltaPercent") ?? "10");
             var equityPeriod = int.Parse(await parameterRepository.GetParameterValueAsync("LifePortfolioEquityPeriodInDays") ?? "30");
 
             var lifePortfolioData = (await lifePortfolioRepository.GetAsync()).ToDictionary(k => k.Name, v => v);
@@ -81,14 +82,9 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 double delta = portfolio.Cost - portfolio.LifeCost;
                 double deltaPercent = (delta / portfolio.LifeCost * 100.0).RoundTo(2);
 
-                const double deltaLimit = 10.0;
-
-                string recommendation = deltaPercent switch
-                {
-                    > deltaLimit => "нарастить",
-                    < -1 * deltaLimit => "сократить",
-                    _ => string.Empty
-                };
+                string recommendation = string.Empty;
+                if (deltaPercent > rebalanceDeltaPercent) recommendation = $"докупить";
+                if (deltaPercent < -1 * rebalanceDeltaPercent) recommendation = $"сократить";
 
                 string deltaPercentText = deltaPercent switch
                 {
@@ -97,12 +93,9 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                     _ => string.Empty
                 };
 
-                string colorFill = deltaPercent switch
-                {
-                    > deltaLimit => KnownColors.LightYellow,
-                    < -1 * deltaLimit => KnownColors.LightYellow,
-                    _ => KnownColors.LightGreen
-                };
+                string colorFill = KnownColors.LightGreen;
+                if (deltaPercent > rebalanceDeltaPercent) colorFill = KnownColors.LightYellow;
+                if (deltaPercent < -1 * rebalanceDeltaPercent) colorFill = KnownColors.LightYellow;
 
                 portfolio.Recommendation = recommendation;
                 portfolio.DeltaPercent = deltaPercent;

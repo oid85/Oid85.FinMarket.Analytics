@@ -17,6 +17,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
     {
         public async Task<LifePortfolioResponse> GetPositionListAsync(LifePortfolioRequest request)
         {
+            var rebalanceDeltaPercent = double.Parse(await parameterRepository.GetParameterValueAsync("RebalanceDeltaPercent") ?? "10");
             var equityPeriod = int.Parse(await parameterRepository.GetParameterValueAsync("LifePortfolioEquityPeriodInDays") ?? "30");
 
             var lifePortfolioInfo = (await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RIK9C3" })).Result;
@@ -101,7 +102,21 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 double share = weight / weightSum;
 
                 return (totalSum * share).RoundTo(2);
-            }        
+            }
+
+            string GetRecommendation(double deltaPercent)
+            {
+                if (deltaPercent > rebalanceDeltaPercent) return $"докупить";
+                if (deltaPercent < -1 * rebalanceDeltaPercent) return $"сократить";
+                return string.Empty;
+            }
+
+            string GetColor(double deltaPercent)
+            {
+                if (deltaPercent > rebalanceDeltaPercent) return KnownColors.LightYellow;
+                if (deltaPercent < -1 * rebalanceDeltaPercent) return KnownColors.LightYellow;
+                return KnownColors.LightGreen;
+            }
         }
 
         private static (int delta, string deltaText) GetDelta(int size, int lifeSize)
@@ -132,30 +147,6 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             };
 
             return (deltaPercent, deltaPercentText);
-        }
-
-        private static string GetRecommendation(double deltaPercent)
-        {
-            const double deltaLimit = 10.0;
-
-            return deltaPercent switch
-            {
-                > deltaLimit => $"докупить",
-                < -1 * deltaLimit => $"сократить",
-                _ => string.Empty
-            };
-        }
-
-        private static string GetColor(double deltaPercent)
-        {
-            const double deltaLimit = 10.0;
-
-            return deltaPercent switch
-            {
-                > deltaLimit => KnownColors.LightYellow,
-                < -1 * deltaLimit => KnownColors.LightYellow,
-                _ => KnownColors.LightGreen
-            };
         }
 
         private static List<LifePositionItem> GetOrderedPositions(
