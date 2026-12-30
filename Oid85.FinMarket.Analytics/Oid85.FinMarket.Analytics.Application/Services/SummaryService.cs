@@ -28,12 +28,14 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             List<string> shareMomentumTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("ShareMomentumTickers") ?? string.Empty) ?? [];
             List<string> shareFollowTrendTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("ShareFollowTrendTickers") ?? string.Empty) ?? [];
             List<string> etfFollowTrendTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("EtfFollowTrendTickers") ?? string.Empty) ?? [];
+            List<string> futureFollowTrendTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("FutureFollowTrendTickers") ?? string.Empty) ?? [];
 
             List<string> allTickers = 
                 [
                     .. shareMomentumTickers, 
-                    .. shareFollowTrendTickers, 
-                    .. etfFollowTrendTickers
+                    .. shareFollowTrendTickers,
+                    .. etfFollowTrendTickers,
+                    .. futureFollowTrendTickers
                 ];
 
             List<string> tickers = [.. allTickers.Distinct()];
@@ -85,6 +87,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                     Momentum = CreateSummaryStrategyPortfolio(shareMomentumPortfolioDescriptionWithUnitInfo, shareMomentumPortfolio, shareMomentumTickers, momentumData, instrumentData),
                     ShareWeekUltimateSmoother = CreateSummaryStrategyPortfolio(shareFollowTrendPortfolioDescriptionWithUnitInfo, shareFollowTrendPortfolio, shareFollowTrendTickers, ultimateSmootherDeltaData, instrumentData),
                     EtfWeekUltimateSmoother = CreateSummaryStrategyPortfolio(etfFollowTrendPortfolioDescriptionWithUnitInfo, etfFollowTrendPortfolio, etfFollowTrendTickers, ultimateSmootherDeltaData, instrumentData),
+                    FutureWeekUltimateSmoother = CreateSummaryStrategyPortfolio("Фьючерсы Следование тренду", null, futureFollowTrendTickers, ultimateSmootherDeltaData, instrumentData),
                     Share = CreateSummaryBalancePortfolio(sharePortfolioDescription, sharePortfolio, instrumentData),
                     SevenEtf = CreateSummaryBalancePortfolio(sevenEtfPortfolioDescription, sevenEtfPortfolio, instrumentData),
                     ThreeEtf = CreateSummaryBalancePortfolio(threeEtfPortfolioDescription, threeEtfPortfolio, instrumentData)
@@ -111,7 +114,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
         private static SummaryStrategyPortfolio CreateSummaryStrategyPortfolio(
             string description,
-            LifePortfolioResponse lifePortfolioResponse,
+            LifePortfolioResponse? lifePortfolioResponse,
             List<string> tickers,
             Dictionary<string, double> data,
             Dictionary<string, Instrument> instrumentData)
@@ -133,7 +136,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                     .Where(x => x.Delta != 0.0)
                     .OrderByDescending(x => x.Delta)];
 
-            List<string> positionTickers = [.. lifePortfolioResponse.PortfolioPositions.Select(x => x.Ticker)];
+            List<string> positionTickers = lifePortfolioResponse is null ? [] : [.. lifePortfolioResponse.PortfolioPositions.Select(x => x.Ticker)];
 
             List<SummaryPositionTicker> summaryPositionTickers = [];
 

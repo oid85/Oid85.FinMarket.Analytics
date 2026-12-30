@@ -8,6 +8,7 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
         public SummaryStrategyPortfolio Momentum { get; set; } = new();
         public SummaryStrategyPortfolio ShareWeekUltimateSmoother { get; set; } = new();
         public SummaryStrategyPortfolio EtfWeekUltimateSmoother { get; set; } = new();
+        public SummaryStrategyPortfolio FutureWeekUltimateSmoother { get; set; } = new();
         public SummaryBalancePortfolio Share { get; set; } = new();
         public SummaryBalancePortfolio SevenEtf { get; set; } = new();
         public SummaryBalancePortfolio ThreeEtf { get; set; } = new();
