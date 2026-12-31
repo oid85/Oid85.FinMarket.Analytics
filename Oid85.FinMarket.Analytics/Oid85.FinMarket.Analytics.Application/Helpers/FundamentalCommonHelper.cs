@@ -1,4 +1,5 @@
-﻿using Oid85.FinMarket.Analytics.Core.Models;
+﻿using Newtonsoft.Json.Linq;
+using Oid85.FinMarket.Analytics.Core.Models;
 
 namespace Oid85.FinMarket.Analytics.Application.Helpers
 {
@@ -55,32 +56,36 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
         /// <summary>
         /// Отрицательное значение
         /// </summary>
-        public static bool IsNegative(Dictionary<string, double?> historyParameters, string сomparePeriod)
-        {
-            return false;
-        }
+        public static bool IsNegative(Dictionary<string, double?> historyParameters, string сomparePeriod) =>
+            IsLess(historyParameters, сomparePeriod, 0.0);
 
         /// <summary>
         /// Положительное значение
         /// </summary>
-        public static bool IsPositive(Dictionary<string, double?> historyParameters, string сomparePeriod)
-        {
-            return false;
-        }
+        public static bool IsPositive(Dictionary<string, double?> historyParameters, string сomparePeriod) =>
+            IsMore(historyParameters, сomparePeriod, 0.0);
 
         /// <summary>
         /// Больше
         /// </summary>
-        public static bool IsMore(Dictionary<string, double?> historyParameters, string сomparePeriod, double limitValuue)
+        public static bool IsMore(Dictionary<string, double?> historyParameters, string сomparePeriod, double limitValue)
         {
+            if (!historyParameters.TryGetValue(сomparePeriod, out double? value) || !value.HasValue) return false;
+            
+            if (value > limitValue) return true;
+
             return false;
         }
 
         /// <summary>
         /// Меньше
         /// </summary>
-        public static bool IsLess(Dictionary<string, double?> historyParameters, string сomparePeriod, double limitValuue)
+        public static bool IsLess(Dictionary<string, double?> historyParameters, string сomparePeriod, double limitValue)
         {
+            if (!historyParameters.TryGetValue(сomparePeriod, out double? value) || !value.HasValue) return false;
+            
+            if (value < limitValue) return true;
+
             return false;
         }
 
@@ -89,14 +94,15 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
         /// </summary>
         public static bool IsOneYearUp(Dictionary<string, double?> historyParameters, string сomparePeriod)
         {
-            return false;
-        }
+            if (historyParameters.Count < 2) return false;
 
-        /// <summary>
-        /// Рост значения 2 года подряд
-        /// </summary>
-        public static bool IsTwoYearUp(Dictionary<string, double?> historyParameters, string сomparePeriod)
-        {
+            int сomparePeriodInt = int.Parse(сomparePeriod);
+            
+            if (!historyParameters.TryGetValue((сomparePeriodInt - 1).ToString(), out double? value0) || !value0.HasValue) return false;
+            if (!historyParameters.TryGetValue(сomparePeriod, out double? value1) || !value1.HasValue) return false;
+
+            if (value0 < value1) return true;
+            
             return false;
         }
 
@@ -105,6 +111,33 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
         /// </summary>
         public static bool IsOneYearDown(Dictionary<string, double?> historyParameters, string сomparePeriod)
         {
+            if (historyParameters.Count < 2) return false;
+
+            int сomparePeriodInt = int.Parse(сomparePeriod);
+
+            if (!historyParameters.TryGetValue((сomparePeriodInt - 1).ToString(), out double? value0) || !value0.HasValue) return false;
+            if (!historyParameters.TryGetValue(сomparePeriod, out double? value1) || !value1.HasValue) return false;
+
+            if (value0 > value1) return true;
+
+            return false;
+        }
+
+        /// <summary>
+        /// Рост значения 2 года подряд
+        /// </summary>
+        public static bool IsTwoYearUp(Dictionary<string, double?> historyParameters, string сomparePeriod)
+        {
+            if (historyParameters.Count < 3) return false;
+
+            int сomparePeriodInt = int.Parse(сomparePeriod);
+
+            if (!historyParameters.TryGetValue((сomparePeriodInt - 2).ToString(), out double? value0) || !value0.HasValue) return false;
+            if (!historyParameters.TryGetValue((сomparePeriodInt - 1).ToString(), out double? value1) || !value1.HasValue) return false;
+            if (!historyParameters.TryGetValue(сomparePeriod, out double? value2) || !value2.HasValue) return false;
+
+            if (value0 < value1 && value1 < value2) return true;
+
             return false;
         }
 
@@ -113,6 +146,16 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
         /// </summary>
         public static bool IsTwoYearDown(Dictionary<string, double?> historyParameters, string сomparePeriod)
         {
+            if (historyParameters.Count < 3) return false;
+
+            int сomparePeriodInt = int.Parse(сomparePeriod);
+
+            if (!historyParameters.TryGetValue((сomparePeriodInt - 2).ToString(), out double? value0) || !value0.HasValue) return false;
+            if (!historyParameters.TryGetValue((сomparePeriodInt - 1).ToString(), out double? value1) || !value1.HasValue) return false;
+            if (!historyParameters.TryGetValue(сomparePeriod, out double? value2) || !value2.HasValue) return false;
+
+            if (value0 > value1 && value1 > value2) return true;
+
             return false;
         }
     }

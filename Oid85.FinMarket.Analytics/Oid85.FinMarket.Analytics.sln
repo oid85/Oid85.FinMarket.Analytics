@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.14.36429.23
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12430.235 oobstable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Oid85.FinMarket.Analytics.Application", "Oid85.FinMarket.Analytics.Application\Oid85.FinMarket.Analytics.Application.csproj", "{EF5FD950-29E6-3952-429E-8FDC348452F7}"
 EndProject
@@ -12,6 +12,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Oid85.FinMarket.Analytics.Infrastructure", "Oid85.FinMarket.Analytics.Infrastructure\Oid85.FinMarket.Analytics.Infrastructure.csproj", "{5F03FE16-5934-4F6D-F0F6-4C2A311FF2E3}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Oid85.FinMarket.Analytics.WebHost", "Oid85.FinMarket.Analytics.WebHost\Oid85.FinMarket.Analytics.WebHost.csproj", "{FF17D116-DF14-1DB5-3692-CD47D5BA9963}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Test.Oid85.FinMarket.Analytics.Application", "Test.Oid85.FinMarket.Analytics.Application\Test.Oid85.FinMarket.Analytics.Application.csproj", "{65FBE1AD-D6E3-41E1-9B39-B7A51197C9AA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -39,6 +41,10 @@ Global
 		{FF17D116-DF14-1DB5-3692-CD47D5BA9963}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FF17D116-DF14-1DB5-3692-CD47D5BA9963}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FF17D116-DF14-1DB5-3692-CD47D5BA9963}.Release|Any CPU.Build.0 = Release|Any CPU
+		{65FBE1AD-D6E3-41E1-9B39-B7A51197C9AA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{65FBE1AD-D6E3-41E1-9B39-B7A51197C9AA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{65FBE1AD-D6E3-41E1-9B39-B7A51197C9AA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{65FBE1AD-D6E3-41E1-9B39-B7A51197C9AA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
