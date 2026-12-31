@@ -55,9 +55,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 Convert.ToDouble(shareMomentumLifePortfolio.Result.TotalSum) +
                 Convert.ToDouble(shareFollowTrendPortfolio.Result.TotalSum))
                 .RoundTo(2);
-
-            double weightSum = lifePortfolioData.Values.Sum(x => x.Weight ?? 0);
-
+            
             lifePortfolioItemData[KnownLifePortfolioNames.Bond].LifeCost = bondLifePortfolio.TotalSum.RoundTo(2);
             lifePortfolioItemData[KnownLifePortfolioNames.Share].LifeCost = shareLifePortfolio.TotalSum.RoundTo(2);
             lifePortfolioItemData[KnownLifePortfolioNames.SevenEtf].LifeCost = sevenEtfLifePortfolio.TotalSum.RoundTo(2);
@@ -74,11 +72,34 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             lifePortfolioItemData[KnownLifePortfolioNames.Momentum].Money = Convert.ToDouble(shareMomentumLifePortfolio.Result.Money).RoundTo(2);
             lifePortfolioItemData[KnownLifePortfolioNames.ShareWeekUltimateSmoother].Money = Convert.ToDouble(shareFollowTrendPortfolio.Result.Money).RoundTo(2);
 
-            foreach (var (_, portfolio) in lifePortfolioItemData)
+            double weightSum = lifePortfolioData.Values.Sum(x => x.Weight ?? 0);
+
+            lifePortfolioItemData = FillLifePortfolioItemData(lifePortfolioItemData, rebalanceDeltaPercent, weightSum, totalSum);
+
+            var orderedLifePortfolioItems = lifePortfolioItemData.Values.OrderByDescending(x => x.LifeCost).ToList();
+
+            for (int i = 0; i < orderedLifePortfolioItems.Count; i++)
+                orderedLifePortfolioItems[i].Number = i + 1;
+
+            return new LifeSuperPortfolioResponse
             {
-                portfolio.Percent = (portfolio.Weight / weightSum * 100.0).RoundTo(2);                
+                TotalSum = totalSum,
+                Portfolios = orderedLifePortfolioItems,
+                MoneyStatistics = await GetMoneyStatisticsAsync(equityPeriod)
+            };
+        }
+
+        public static Dictionary<string, LifePortfolioItem> FillLifePortfolioItemData(
+            Dictionary<string, LifePortfolioItem> data,
+            double rebalanceDeltaPercent,
+            double weightSum,
+            double totalSum)
+        {
+            foreach (var (_, portfolio) in data)
+            {                
+                portfolio.Percent = (portfolio.Weight / weightSum * 100.0).RoundTo(2);
                 portfolio.Cost = (portfolio.Weight / weightSum * totalSum).RoundTo(2);
-                               
+
                 double delta = portfolio.Cost - portfolio.LifeCost;
                 double deltaPercent = (delta / portfolio.LifeCost * 100.0).RoundTo(2);
 
@@ -103,17 +124,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 portfolio.ColorFill = colorFill;
             }
 
-            var orderedLifePortfolioItems = lifePortfolioItemData.Values.OrderByDescending(x => x.LifeCost).ToList();
-
-            for (int i = 0; i < orderedLifePortfolioItems.Count; i++)
-                orderedLifePortfolioItems[i].Number = i + 1;
-
-            return new LifeSuperPortfolioResponse
-            {
-                TotalSum = totalSum,
-                Portfolios = orderedLifePortfolioItems,
-                MoneyStatistics = await GetMoneyStatisticsAsync(equityPeriod)
-            };
+            return data;
         }
 
         public async Task SaveMoneyAsync()

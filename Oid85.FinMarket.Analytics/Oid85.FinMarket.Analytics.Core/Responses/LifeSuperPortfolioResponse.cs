@@ -7,6 +7,9 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
     {
         public double TotalSum { get; set; }
         public List<LifePortfolioItem> Portfolios { get; set; } = [];
+        public List<LifePortfolioItem> ShareBondBalancePortfolios { get; set; } = [];
+        public List<LifePortfolioItem> EtfBalancePortfolios { get; set; } = [];
+        public List<LifePortfolioItem> AlgoPortfolios { get; set; } = [];
         public MoneyStatistics MoneyStatistics { get; set; } = new ();
     }
 
@@ -38,6 +41,11 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
         /// Имя
         /// </summary>
         public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Тип
+        /// </summary>
+        public string Type { get; set; } = string.Empty;
 
         /// <summary>
         /// Брокер

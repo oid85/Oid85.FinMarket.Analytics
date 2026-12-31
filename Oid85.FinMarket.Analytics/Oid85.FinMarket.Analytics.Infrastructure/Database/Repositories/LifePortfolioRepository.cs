@@ -24,8 +24,9 @@ namespace Oid85.FinMarket.Analytics.Infrastructure.Database.Repositories
                         Id = x.Id,
                         Name = x.Name,
                         BrokerName = x.BrokerName,
-                        Description = x.Description, 
-                        Weight = x.Weight
+                        Description = x.Description,
+                        Weight = x.Weight,
+                        Type = x.Type
                     })
                 .OrderByDescending(x => x.Weight)
                 .ToList();
