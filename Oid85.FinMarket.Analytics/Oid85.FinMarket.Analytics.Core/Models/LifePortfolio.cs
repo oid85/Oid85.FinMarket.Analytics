@@ -7,5 +7,6 @@
         public string BrokerName { get; set; }
         public string Description { get; set; }
         public double? Weight { get; set; }
+        public string Type { get; set; }
     }
 }

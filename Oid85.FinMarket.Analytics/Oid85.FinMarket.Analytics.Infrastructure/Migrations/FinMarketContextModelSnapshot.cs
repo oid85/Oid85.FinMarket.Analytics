@@ -71,6 +71,10 @@ namespace Oid85.FinMarket.Analytics.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<double?>("Weight")
                         .HasColumnType("double precision");
 
