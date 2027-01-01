@@ -188,7 +188,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 .Select(x => new MoneyDateValue
                 {
                     Date = x,
-                    Money = moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0 + moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0
+                    Money = (moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0) + (moneyDateValues2.FindLast(xx => xx.Date <= x)?.Money ?? 0.0)
                 })
                 .ToList();
 
@@ -207,7 +207,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 .Select(x => new MoneyDateValue
                 {
                     Date = x,
-                    Money = moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0 + moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0
+                    Money = (moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0) + (moneyDateValues2.FindLast(xx => xx.Date <= x)?.Money ?? 0.0)
                 })
                 .ToList();
 
@@ -227,7 +227,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
                 .Select(x => new MoneyDateValue
                 {
                     Date = x,
-                    Money = moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0 + moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0 + moneyDateValues3.FindLast(xx => xx.Date <= x)?.Money ?? 0.0
+                    Money = (moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0) + (moneyDateValues2.FindLast(xx => xx.Date <= x)?.Money ?? 0.0) + (moneyDateValues3.FindLast(xx => xx.Date <= x)?.Money ?? 0.0)
                 })
                 .ToList();
 
