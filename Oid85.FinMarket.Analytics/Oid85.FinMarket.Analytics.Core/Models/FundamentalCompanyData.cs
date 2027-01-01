@@ -4,7 +4,6 @@ namespace Oid85.FinMarket.Analytics.Core.Models
 {
     public class FundamentalCompanyData
     {
-        public int Number { get; set; }
         public string Ticker { get; set; } = string.Empty;
         public string CompanyName { get; set; } = string.Empty;
         public string Sector { get; set; } = string.Empty;     

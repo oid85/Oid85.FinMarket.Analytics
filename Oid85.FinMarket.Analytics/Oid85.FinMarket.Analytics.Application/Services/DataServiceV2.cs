@@ -208,6 +208,19 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
                 fundamentalParameter.Parameters.TryAdd(KnownFundamentalParameterTypes.NetProfit, FundamentalNetProfitHelper.CreateNetProfit(fundamentalParameterTickerSet, periods, calculateRatioPeriod));
 
+                double maxScore = 0.0;
+
+                fundamentalParameter.Score += fundamentalParameter.Parameters[KnownFundamentalParameterTypes.NetProfit]!.Score; maxScore += 1.0;
+
+                fundamentalParameter.Score = fundamentalParameter.Score / maxScore * 10.0;
+
+                fundamentalParameter.ColorFill = fundamentalParameter.Score switch
+                {
+                    > 10.0 / 3.0 * 2.0 => KnownColors.LightGreen,
+                    > 10.0 / 3.0 * 1.0 => KnownColors.LightYellow,
+                    _ => KnownColors.LightRed
+                };
+
                 fundamentalData[ticker] = fundamentalParameter;
             }
 
