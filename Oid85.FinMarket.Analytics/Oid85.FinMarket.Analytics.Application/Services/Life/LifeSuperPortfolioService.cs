@@ -176,11 +176,62 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
 
         private async Task<MoneyStatistics> GetMoneyStatisticsAsync(int equityPeriod) =>
             MoneyStatisticsHelper.GetMoneyStatisticsAsync("Капитал", await moneyRepository.GetAsync(KnownLifePortfolioNames.SuperPortfolio), equityPeriod);
-        private async Task<MoneyStatistics> GetShareBondBalanceMoneyStatisticsAsync(int equityPeriod) =>
-            MoneyStatisticsHelper.GetMoneyStatisticsAsync("Акции и облигации", await moneyRepository.GetAsync(KnownLifePortfolioNames.SuperPortfolio), equityPeriod);
-        private async Task<MoneyStatistics> GetEtfBalanceMoneyStatisticsAsync(int equityPeriod) =>
-            MoneyStatisticsHelper.GetMoneyStatisticsAsync("ETF", await moneyRepository.GetAsync(KnownLifePortfolioNames.SuperPortfolio), equityPeriod);
-        private async Task<MoneyStatistics> GetAlgoBalanceMoneyStatisticsAsync(int equityPeriod) =>
-            MoneyStatisticsHelper.GetMoneyStatisticsAsync("Алго", await moneyRepository.GetAsync(KnownLifePortfolioNames.SuperPortfolio), equityPeriod);
+        private async Task<MoneyStatistics> GetShareBondBalanceMoneyStatisticsAsync(int equityPeriod)
+        {
+            var moneyDateValues1 = await moneyRepository.GetAsync(KnownLifePortfolioNames.Share);
+            var moneyDateValues2 = await moneyRepository.GetAsync(KnownLifePortfolioNames.Bond);
+
+            List<DateOnly> dates = [.. moneyDateValues1.Select(x => x.Date), .. moneyDateValues2.Select(x => x.Date)];
+            List<DateOnly> orderedDates = [.. dates.Distinct().OrderBy(x => x)];
+
+            var moneyDateValues = orderedDates
+                .Select(x => new MoneyDateValue
+                {
+                    Date = x,
+                    Money = moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0 + moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0
+                })
+                .ToList();
+
+            return MoneyStatisticsHelper.GetMoneyStatisticsAsync("Акции и облигации", moneyDateValues, equityPeriod);
+        }
+
+        private async Task<MoneyStatistics> GetEtfBalanceMoneyStatisticsAsync(int equityPeriod)
+        {
+            var moneyDateValues1 = await moneyRepository.GetAsync(KnownLifePortfolioNames.SevenEtf);
+            var moneyDateValues2 = await moneyRepository.GetAsync(KnownLifePortfolioNames.ThreeEtf);
+
+            List<DateOnly> dates = [.. moneyDateValues1.Select(x => x.Date), .. moneyDateValues2.Select(x => x.Date)];
+            List<DateOnly> orderedDates = [.. dates.Distinct().OrderBy(x => x)];
+
+            var moneyDateValues = orderedDates
+                .Select(x => new MoneyDateValue
+                {
+                    Date = x,
+                    Money = moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0 + moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0
+                })
+                .ToList();
+
+            return MoneyStatisticsHelper.GetMoneyStatisticsAsync("ETF", moneyDateValues, equityPeriod);
+        }
+
+        private async Task<MoneyStatistics> GetAlgoBalanceMoneyStatisticsAsync(int equityPeriod)
+        {
+            var moneyDateValues1 = await moneyRepository.GetAsync(KnownLifePortfolioNames.Momentum);
+            var moneyDateValues2 = await moneyRepository.GetAsync(KnownLifePortfolioNames.ShareWeekUltimateSmoother);
+            var moneyDateValues3 = await moneyRepository.GetAsync(KnownLifePortfolioNames.EtfWeekUltimateSmoother);
+
+            List<DateOnly> dates = [.. moneyDateValues1.Select(x => x.Date), .. moneyDateValues2.Select(x => x.Date), .. moneyDateValues3.Select(x => x.Date)];
+            List<DateOnly> orderedDates = [.. dates.Distinct().OrderBy(x => x)];
+
+            var moneyDateValues = orderedDates
+                .Select(x => new MoneyDateValue
+                {
+                    Date = x,
+                    Money = moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0 + moneyDateValues1.FindLast(xx => xx.Date <= x)?.Money ?? 0.0 + moneyDateValues3.FindLast(xx => xx.Date <= x)?.Money ?? 0.0
+                })
+                .ToList();
+
+            return MoneyStatisticsHelper.GetMoneyStatisticsAsync("Алго", moneyDateValues, equityPeriod);
+        }
     }
 }
