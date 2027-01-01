@@ -9,8 +9,11 @@ namespace Oid85.FinMarket.Analytics.Core.Responses
         public List<LifePortfolioItem> Portfolios { get; set; } = [];
         public List<LifePortfolioItem> ShareBondBalancePortfolios { get; set; } = [];
         public List<LifePortfolioItem> EtfBalancePortfolios { get; set; } = [];
-        public List<LifePortfolioItem> AlgoPortfolios { get; set; } = [];
-        public MoneyStatistics MoneyStatistics { get; set; } = new ();
+        public List<LifePortfolioItem> AlgoBalancePortfolios { get; set; } = [];
+        public MoneyStatistics MoneyStatistics { get; set; } = new();
+        public MoneyStatistics ShareBondBalanceMoneyStatistics { get; set; } = new();
+        public MoneyStatistics EtfBalanceMoneyStatistics { get; set; } = new();
+        public MoneyStatistics AlgoBalanceMoneyStatistics { get; set; } = new();
     }
 
     public class MoneyStatistics

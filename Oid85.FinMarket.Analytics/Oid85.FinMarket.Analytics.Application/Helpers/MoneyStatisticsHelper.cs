@@ -7,7 +7,7 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
 {
     public class MoneyStatisticsHelper
     {
-        public static MoneyStatistics GetMoneyStatisticsAsync(List<MoneyDateValue> moneyDateValues, int equityPeriod)
+        public static MoneyStatistics GetMoneyStatisticsAsync(string title, List<MoneyDateValue> moneyDateValues, int equityPeriod)
         {            
             var yearValues = moneyDateValues.Where(x => x.Date >= DateOnly.FromDateTime(DateTime.Today.AddDays(-365))).OrderBy(x => x.Date).ToList();
             var quarterValues = moneyDateValues.Where(x => x.Date >= DateOnly.FromDateTime(DateTime.Today.AddDays(-90))).OrderBy(x => x.Date).ToList();
@@ -26,7 +26,7 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
             [
                 new DiagramSeries
                 {
-                    Name = "Капитал",
+                    Name = title,
                     Color = KnownColors.DarkGreen,
                     ColorFill = KnownColors.Green,
                     Data = [.. moneyDateValues

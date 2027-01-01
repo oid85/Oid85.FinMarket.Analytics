@@ -28,15 +28,10 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
 
             var lifePortfolioData = (await lifePortfolioRepository.GetAsync()).ToDictionary(k => k.Name, v => v);
             
-            var lifePortfolioItemData = lifePortfolioData.ToDictionary(
-                k => k.Key,
-                v => new LifePortfolioItem
-                {
-                    Name = v.Key,
-                    BrokerName = v.Value.BrokerName,
-                    Description = v.Value.Description,
-                    Weight = v.Value.Weight ?? 0.0
-                });
+            var lifePortfolioItemData = lifePortfolioData.ToDictionary(k => k.Key, v => new LifePortfolioItem { Name = v.Key, BrokerName = v.Value.BrokerName, Description = v.Value.Description, Weight = v.Value.Weight ?? 0.0, Type = v.Value.Type });
+            var shareBondBalanceLifePortfolioItemData = lifePortfolioItemData.Where(x => x.Value.Type == "ShareBondBalance").ToDictionary(k => k.Key, v => v.Value);
+            var etfBalanceLifePortfolioItemData = lifePortfolioItemData.Where(x => x.Value.Type == "EtfBalance").ToDictionary(k => k.Key, v => v.Value);
+            var algoBalanceLifePortfolioItemData = lifePortfolioItemData.Where(x => x.Value.Type == "AlgoBalance").ToDictionary(k => k.Key, v => v.Value);
 
             var bondLifePortfolio = await bondLifePortfolioService.GetPositionListAsync(new ());
             var shareLifePortfolio = await shareLifePortfolioService.GetPositionListAsync(new ());
@@ -44,48 +39,60 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             var etfFollowTrendPortfolio = await etfFollowTrendLifePortfolioService.GetPositionListAsync(new());
             var threeEtfLifePortfolio = await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RIK9C3" });
             var shareMomentumLifePortfolio = await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RK3DV" });
-            var shareFollowTrendPortfolio = await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RN85G" });            
+            var shareFollowTrendPortfolio = await traderFinamApiClient.GetPortfolioInfoAsync(new() { AccountName = "OLEG_176683RN85G" });
 
-            double totalSum =
-                (bondLifePortfolio.TotalSum +
-                shareLifePortfolio.TotalSum +
-                sevenEtfLifePortfolio.TotalSum +
-                etfFollowTrendPortfolio.TotalSum +
-                Convert.ToDouble(threeEtfLifePortfolio.Result.TotalSum) +
-                Convert.ToDouble(shareMomentumLifePortfolio.Result.TotalSum) +
-                Convert.ToDouble(shareFollowTrendPortfolio.Result.TotalSum))
-                .RoundTo(2);
-            
-            lifePortfolioItemData[KnownLifePortfolioNames.Bond].LifeCost = bondLifePortfolio.TotalSum.RoundTo(2);
-            lifePortfolioItemData[KnownLifePortfolioNames.Share].LifeCost = shareLifePortfolio.TotalSum.RoundTo(2);
-            lifePortfolioItemData[KnownLifePortfolioNames.SevenEtf].LifeCost = sevenEtfLifePortfolio.TotalSum.RoundTo(2);
-            lifePortfolioItemData[KnownLifePortfolioNames.EtfWeekUltimateSmoother].LifeCost = etfFollowTrendPortfolio.TotalSum.RoundTo(2);
-            lifePortfolioItemData[KnownLifePortfolioNames.ThreeEtf].LifeCost = Convert.ToDouble(threeEtfLifePortfolio.Result.TotalSum).RoundTo(2);
-            lifePortfolioItemData[KnownLifePortfolioNames.Momentum].LifeCost = Convert.ToDouble(shareMomentumLifePortfolio.Result.TotalSum).RoundTo(2);
-            lifePortfolioItemData[KnownLifePortfolioNames.ShareWeekUltimateSmoother].LifeCost = Convert.ToDouble(shareFollowTrendPortfolio.Result.TotalSum).RoundTo(2);
+            double shareBondBalanceTotalSum = (shareLifePortfolio.TotalSum + bondLifePortfolio.TotalSum).RoundTo(2);
+            double etfBalanceTotalSum = (sevenEtfLifePortfolio.TotalSum + Convert.ToDouble(threeEtfLifePortfolio.Result.TotalSum)).RoundTo(2);
+            double algoBalanceTotalSum = (etfFollowTrendPortfolio.TotalSum + Convert.ToDouble(shareFollowTrendPortfolio.Result.TotalSum) + Convert.ToDouble(shareMomentumLifePortfolio.Result.TotalSum)).RoundTo(2);
+            double totalSum = (shareBondBalanceTotalSum + etfBalanceTotalSum + algoBalanceTotalSum).RoundTo(2);
 
-            lifePortfolioItemData[KnownLifePortfolioNames.Bond].Money = bondLifePortfolio.Money.RoundTo(2);
-            lifePortfolioItemData[KnownLifePortfolioNames.Share].Money = shareLifePortfolio.Money.RoundTo(2);
-            lifePortfolioItemData[KnownLifePortfolioNames.SevenEtf].Money = sevenEtfLifePortfolio.Money.RoundTo(2);
-            lifePortfolioItemData[KnownLifePortfolioNames.EtfWeekUltimateSmoother].Money = etfFollowTrendPortfolio.Money.RoundTo(2);
-            lifePortfolioItemData[KnownLifePortfolioNames.ThreeEtf].Money = Convert.ToDouble(threeEtfLifePortfolio.Result.Money).RoundTo(2);
-            lifePortfolioItemData[KnownLifePortfolioNames.Momentum].Money = Convert.ToDouble(shareMomentumLifePortfolio.Result.Money).RoundTo(2);
-            lifePortfolioItemData[KnownLifePortfolioNames.ShareWeekUltimateSmoother].Money = Convert.ToDouble(shareFollowTrendPortfolio.Result.Money).RoundTo(2);
+            double weightSum = lifePortfolioItemData.Values.Sum(x => x.Weight);
+            double shareBondBalanceWeightSum = shareBondBalanceLifePortfolioItemData.Values.Sum(x => x.Weight);
+            double etfBalanceWeightSum = etfBalanceLifePortfolioItemData.Values.Sum(x => x.Weight);
+            double algoBalanceWeightSum = algoBalanceLifePortfolioItemData.Values.Sum(x => x.Weight);
 
-            double weightSum = lifePortfolioData.Values.Sum(x => x.Weight ?? 0);
+            shareBondBalanceLifePortfolioItemData[KnownLifePortfolioNames.Bond].LifeCost = bondLifePortfolio.TotalSum.RoundTo(2);
+            shareBondBalanceLifePortfolioItemData[KnownLifePortfolioNames.Share].LifeCost = shareLifePortfolio.TotalSum.RoundTo(2);
+            etfBalanceLifePortfolioItemData[KnownLifePortfolioNames.SevenEtf].LifeCost = sevenEtfLifePortfolio.TotalSum.RoundTo(2);
+            etfBalanceLifePortfolioItemData[KnownLifePortfolioNames.ThreeEtf].LifeCost = Convert.ToDouble(threeEtfLifePortfolio.Result.TotalSum).RoundTo(2);
+            algoBalanceLifePortfolioItemData[KnownLifePortfolioNames.EtfWeekUltimateSmoother].LifeCost = etfFollowTrendPortfolio.TotalSum.RoundTo(2);
+            algoBalanceLifePortfolioItemData[KnownLifePortfolioNames.Momentum].LifeCost = Convert.ToDouble(shareMomentumLifePortfolio.Result.TotalSum).RoundTo(2);
+            algoBalanceLifePortfolioItemData[KnownLifePortfolioNames.ShareWeekUltimateSmoother].LifeCost = Convert.ToDouble(shareFollowTrendPortfolio.Result.TotalSum).RoundTo(2);
+
+            shareBondBalanceLifePortfolioItemData[KnownLifePortfolioNames.Bond].Money = bondLifePortfolio.Money.RoundTo(2);
+            shareBondBalanceLifePortfolioItemData[KnownLifePortfolioNames.Share].Money = shareLifePortfolio.Money.RoundTo(2);
+            etfBalanceLifePortfolioItemData[KnownLifePortfolioNames.SevenEtf].Money = sevenEtfLifePortfolio.Money.RoundTo(2);
+            etfBalanceLifePortfolioItemData[KnownLifePortfolioNames.ThreeEtf].Money = Convert.ToDouble(threeEtfLifePortfolio.Result.Money).RoundTo(2);
+            algoBalanceLifePortfolioItemData[KnownLifePortfolioNames.EtfWeekUltimateSmoother].Money = etfFollowTrendPortfolio.Money.RoundTo(2);
+            algoBalanceLifePortfolioItemData[KnownLifePortfolioNames.Momentum].Money = Convert.ToDouble(shareMomentumLifePortfolio.Result.Money).RoundTo(2);
+            algoBalanceLifePortfolioItemData[KnownLifePortfolioNames.ShareWeekUltimateSmoother].Money = Convert.ToDouble(shareFollowTrendPortfolio.Result.Money).RoundTo(2);
 
             lifePortfolioItemData = FillLifePortfolioItemData(lifePortfolioItemData, rebalanceDeltaPercent, weightSum, totalSum);
+            shareBondBalanceLifePortfolioItemData = FillLifePortfolioItemData(shareBondBalanceLifePortfolioItemData, rebalanceDeltaPercent, shareBondBalanceWeightSum, shareBondBalanceTotalSum);
+            etfBalanceLifePortfolioItemData = FillLifePortfolioItemData(etfBalanceLifePortfolioItemData, rebalanceDeltaPercent, etfBalanceWeightSum, etfBalanceTotalSum);
+            algoBalanceLifePortfolioItemData = FillLifePortfolioItemData(algoBalanceLifePortfolioItemData, rebalanceDeltaPercent, algoBalanceWeightSum, algoBalanceTotalSum);
 
             var orderedLifePortfolioItems = lifePortfolioItemData.Values.OrderByDescending(x => x.LifeCost).ToList();
+            var orderedShareBondBalanceLifePortfolioItems = shareBondBalanceLifePortfolioItemData.Values.OrderByDescending(x => x.LifeCost).ToList();
+            var orderedEtfBalanceLifePortfolioItems = etfBalanceLifePortfolioItemData.Values.OrderByDescending(x => x.LifeCost).ToList();
+            var orderedAlgoBalanceLifePortfolioItems = algoBalanceLifePortfolioItemData.Values.OrderByDescending(x => x.LifeCost).ToList();
 
-            for (int i = 0; i < orderedLifePortfolioItems.Count; i++)
-                orderedLifePortfolioItems[i].Number = i + 1;
+            for (int i = 0; i < orderedLifePortfolioItems.Count; i++) orderedLifePortfolioItems[i].Number = i + 1;
+            for (int i = 0; i < orderedShareBondBalanceLifePortfolioItems.Count; i++) orderedShareBondBalanceLifePortfolioItems[i].Number = i + 1;
+            for (int i = 0; i < orderedEtfBalanceLifePortfolioItems.Count; i++) orderedEtfBalanceLifePortfolioItems[i].Number = i + 1;
+            for (int i = 0; i < orderedAlgoBalanceLifePortfolioItems.Count; i++) orderedAlgoBalanceLifePortfolioItems[i].Number = i + 1;
 
             return new LifeSuperPortfolioResponse
             {
                 TotalSum = totalSum,
                 Portfolios = orderedLifePortfolioItems,
-                MoneyStatistics = await GetMoneyStatisticsAsync(equityPeriod)
+                ShareBondBalancePortfolios = orderedShareBondBalanceLifePortfolioItems,
+                EtfBalancePortfolios = orderedEtfBalanceLifePortfolioItems,
+                AlgoBalancePortfolios = orderedAlgoBalanceLifePortfolioItems,
+                MoneyStatistics = await GetMoneyStatisticsAsync(equityPeriod),
+                ShareBondBalanceMoneyStatistics = await GetShareBondBalanceMoneyStatisticsAsync(equityPeriod),
+                EtfBalanceMoneyStatistics = await GetEtfBalanceMoneyStatisticsAsync(equityPeriod),
+                AlgoBalanceMoneyStatistics = await GetAlgoBalanceMoneyStatisticsAsync(equityPeriod)
             };
         }
 
@@ -168,6 +175,12 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
         }
 
         private async Task<MoneyStatistics> GetMoneyStatisticsAsync(int equityPeriod) =>
-            MoneyStatisticsHelper.GetMoneyStatisticsAsync(await moneyRepository.GetAsync(KnownLifePortfolioNames.SuperPortfolio), equityPeriod);
+            MoneyStatisticsHelper.GetMoneyStatisticsAsync("Капитал", await moneyRepository.GetAsync(KnownLifePortfolioNames.SuperPortfolio), equityPeriod);
+        private async Task<MoneyStatistics> GetShareBondBalanceMoneyStatisticsAsync(int equityPeriod) =>
+            MoneyStatisticsHelper.GetMoneyStatisticsAsync("Акции и облигации", await moneyRepository.GetAsync(KnownLifePortfolioNames.SuperPortfolio), equityPeriod);
+        private async Task<MoneyStatistics> GetEtfBalanceMoneyStatisticsAsync(int equityPeriod) =>
+            MoneyStatisticsHelper.GetMoneyStatisticsAsync("ETF", await moneyRepository.GetAsync(KnownLifePortfolioNames.SuperPortfolio), equityPeriod);
+        private async Task<MoneyStatistics> GetAlgoBalanceMoneyStatisticsAsync(int equityPeriod) =>
+            MoneyStatisticsHelper.GetMoneyStatisticsAsync("Алго", await moneyRepository.GetAsync(KnownLifePortfolioNames.SuperPortfolio), equityPeriod);
     }
 }
