@@ -3,7 +3,7 @@
     /// <summary>
     /// Числовой параметр для вывода на экран
     /// </summary>
-    public class AnalyseRatioParameter<T>
+    public class DisplayScoreParameter<T>
     {
         /// <summary>
         /// Значение
@@ -28,6 +28,6 @@
         /// <summary>
         /// Оценочный коэффициент
         /// </summary>
-        public double Ratio { get; set; } = 0.0;
+        public double Score { get; set; } = 0.0;
     }
 }

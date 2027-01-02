@@ -3,7 +3,7 @@
     /// <summary>
     /// Числовой параметр для вывода на экран
     /// </summary>
-    public class AnalyseParameter<T>
+    public class DisplayParameter<T>
     {
         /// <summary>
         /// Значение

@@ -19,7 +19,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
             var fundamentalData = await dataService.GetFundamentalDataAsync(tickers);
             
-            return new FundamentalListResponse { FundamentalData = fundamentalData };
+            return new ();
         }
     }
 }

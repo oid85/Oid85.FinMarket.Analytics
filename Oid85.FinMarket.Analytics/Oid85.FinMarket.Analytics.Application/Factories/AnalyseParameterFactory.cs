@@ -13,7 +13,7 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
         IParameterRepository parameterRepository)
         : IAnalyseParameterFactory
     {
-        public async Task<AnalyseRatioParameter<double?>?> CreateMarketCapAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateMarketCapAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -21,19 +21,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioMarketCapAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.MarketCap,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreatePeAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreatePeAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -41,19 +41,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioPeAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.Pe,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreatePbvAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreatePbvAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -61,19 +61,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioPbvAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.Pbv,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateRevenueAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateRevenueAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -81,19 +81,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioRevenueAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.Revenue,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateNetProfitAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateNetProfitAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -101,19 +101,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioNetProfitAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.NetProfit,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateFcfAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateFcfAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -121,19 +121,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioFcfAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.Fcf,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateEpsAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateEpsAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -141,19 +141,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioEpsAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.Eps,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateNetDebtAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateNetDebtAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -161,19 +161,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioNetDebtAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.NetDebt,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateRoaAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateRoaAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -181,19 +181,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioRoaAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.Roa,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateRoeAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateRoeAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -201,19 +201,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioRoeAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.Roe,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateEvEbitdaAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateEvEbitdaAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -221,19 +221,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioEvEbitdaAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.EvEbitda,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateNetDebtEbitdaAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateNetDebtEbitdaAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -241,19 +241,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioNetDebtEbitdaAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.NetDebtEbitda,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateDebtRatioAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateDebtRatioAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -261,19 +261,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioDebtRatioAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.DebtRatio,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateDebtEquityAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateDebtEquityAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -281,19 +281,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioDebtEquityAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.DebtEquity,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateEbitdaRevenueAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateEbitdaRevenueAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -301,25 +301,25 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioEbitdaRevenueAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.EbitdaRevenue,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateOwnCapitalNumberSharesAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateOwnCapitalNumberSharesAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
             if (metric is null) return new();
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.OwnCapitalNumberShares,
                 Description = string.Empty,
@@ -329,7 +329,7 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateDividendYieldAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateDividendYieldAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -337,19 +337,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioDividendYieldAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.DividendYield,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<double?>?> CreateDeltaMinMaxAsync(string ticker, string period)
+        public async Task<DisplayScoreParameter<double?>?> CreateDeltaMinMaxAsync(string ticker, string period)
         {
             var metric = await GetMetricAsync(ticker, period);
 
@@ -357,19 +357,19 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
 
             var parameterRatio = await fundamentalParameterRatioService.GetRatioDeltaMinMaxAsync(ticker, period);
 
-            var displayParameter = new AnalyseRatioParameter<double?>
+            var displayParameter = new DisplayScoreParameter<double?>
             {
                 Value = metric.DeltaMinMax,
                 Description = parameterRatio.Description,
                 ColorFill = parameterRatio.Color,
-                Ratio = parameterRatio.Ratio.RoundTo(2),
+                Score = parameterRatio.Ratio.RoundTo(2),
                 Text = parameterRatio.Text
             };
 
             return displayParameter;
         }
 
-        public async Task<AnalyseRatioParameter<bool?>?> CreateDividendAristocratAsync(string ticker)
+        public async Task<DisplayScoreParameter<bool?>?> CreateDividendAristocratAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
 
@@ -391,7 +391,7 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
                 return new ()
                 {
                     Value = true,
-                    Ratio = 1.0,
+                    Score = 1.0,
                     ColorFill = KnownColors.Green,
                     Description = "✅ 🏆 Выплаты каждый год без отмены",                                        
                     Text = "✅ Компания платит дивиденды более 5 лет подряд. 🏆 Выплаты каждый год без отмены"
@@ -401,7 +401,7 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
                 return new()
                 {
                     Value = false,
-                    Ratio = 0.75,
+                    Score = 0.75,
                     ColorFill = KnownColors.LightGreen,
                     Description = "✅ Стабильные дивиденды",
                     Text = "✅ Компания за последние 5 лет пропустила выплату дивидендов только 1 раз"
@@ -411,7 +411,7 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
                 return new()
                 {
                     Value = false,
-                    Ratio = 0.5,
+                    Score = 0.5,
                     ColorFill = KnownColors.Yellow,
                     Description = "⚠️ Дивиденды не стабильны",
                     Text = "⚠️ Компания за последние 5 лет платит дивиденды не каждый год"
@@ -420,7 +420,7 @@ namespace Oid85.FinMarket.Analytics.Application.Factories
             return new()
             {
                 Value = false,
-                Ratio = 0.0,
+                Score = 0.0,
                 ColorFill = KnownColors.Red,
                 Description = "❗ Дивидендов нет",
                 Text = "❗ Компания за последние 5 лет дивиденды не выплачивала"

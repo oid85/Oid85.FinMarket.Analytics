@@ -229,7 +229,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             {
                 var fundamentalScoreCoefficient = fundamentalRatingListItem.Score?.Score.Value.RoundTo(2) ?? 1.0;
                 var dividendCoefficient = await GetDividendCoefficient(fundamentalRatingListItem.Metric?.DividendYield);
-                var marketCapCoefficient = fundamentalRatingListItem.Score?.MarketCap?.Ratio ?? 1.0;
+                var marketCapCoefficient = fundamentalRatingListItem.Score?.MarketCap?.Score ?? 1.0;
 
                 portfolioPositions.Add(
                     new PortfolioPositionItem
@@ -284,7 +284,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             {
                 var fundamentalScoreCoefficient = fundamentalRatingListItem.Score?.Score.Value.RoundTo(2) ?? 1.0;
                 var dividendCoefficient = await GetDividendCoefficient(fundamentalRatingListItem.Metric?.DividendYield);
-                var marketCapCoefficient = fundamentalRatingListItem.Score?.MarketCap?.Ratio ?? 1.0;
+                var marketCapCoefficient = fundamentalRatingListItem.Score?.MarketCap?.Score ?? 1.0;
 
                 portfolioPositions.Add(
                     new PortfolioPositionItem
@@ -339,7 +339,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             {
                 var fundamentalScoreCoefficient = fundamentalRatingListItem.Score?.Score.Value.RoundTo(2) ?? 1.0;
                 var dividendCoefficient = await GetDividendCoefficient(fundamentalRatingListItem.Metric?.DividendYield);
-                var marketCapCoefficient = fundamentalRatingListItem.Score?.MarketCap?.Ratio ?? 1.0;
+                var marketCapCoefficient = fundamentalRatingListItem.Score?.MarketCap?.Score ?? 1.0;
 
                 portfolioPositions.Add(
                     new PortfolioPositionItem

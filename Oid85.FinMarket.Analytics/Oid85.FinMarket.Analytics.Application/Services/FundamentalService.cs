@@ -555,8 +555,8 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 {
                     Ticker = x.Ticker,
                     Score = x.Score?.Score.Value ?? 0.0,
-                    DividendYieldRatio = x.Score?.DividendYield?.Ratio ?? 0.0,
-                    DividendAristocratRatio = x.Score?.DividendAristocrat?.Ratio ?? 0.0
+                    DividendYieldRatio = x.Score?.DividendYield?.Score ?? 0.0,
+                    DividendAristocratRatio = x.Score?.DividendAristocrat?.Score ?? 0.0
                 })]
             };
         }

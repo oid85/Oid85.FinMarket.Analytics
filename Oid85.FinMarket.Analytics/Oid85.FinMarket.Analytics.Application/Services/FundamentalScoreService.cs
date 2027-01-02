@@ -43,22 +43,22 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
             int criteriaCount = 0;
 
-            double scoreValue = marketCap?.Ratio ?? 0.0; criteriaCount++;
-            scoreValue = pe?.Ratio ?? 0.0; criteriaCount++;
-            scoreValue += pbv?.Ratio ?? 0.0; criteriaCount++;
-            if (isBanks) scoreValue++; else scoreValue += evEbitda?.Ratio ?? 0.0; criteriaCount++;
-            if (isBanks) scoreValue++; else scoreValue += netDebtEbitda?.Ratio ?? 0.0; criteriaCount++;
-            if (isBanks) scoreValue++; else scoreValue += netDebt?.Ratio ?? 0.0; criteriaCount++;
-            scoreValue += debtRatio?.Ratio ?? 0.0; criteriaCount++;
-            scoreValue += debtEquity?.Ratio ?? 0.0; criteriaCount++;
-            scoreValue += netProfit?.Ratio ?? 0.0; criteriaCount++;
-            scoreValue += fcf?.Ratio ?? 0.0; criteriaCount++;
-            scoreValue += eps?.Ratio ?? 0.0; criteriaCount++;
-            scoreValue += roa?.Ratio ?? 0.0; criteriaCount++;
-            scoreValue += roe?.Ratio ?? 0.0; criteriaCount++;
-            if (isBanks) scoreValue++; else scoreValue += ebitdaRevenue?.Ratio ?? 0.0; criteriaCount++;
-            scoreValue += dividendYield?.Ratio ?? 0.0; criteriaCount++;
-            scoreValue += dividendAristocrat?.Ratio ?? 0.0; criteriaCount++;            
+            double scoreValue = marketCap?.Score ?? 0.0; criteriaCount++;
+            scoreValue = pe?.Score ?? 0.0; criteriaCount++;
+            scoreValue += pbv?.Score ?? 0.0; criteriaCount++;
+            if (isBanks) scoreValue++; else scoreValue += evEbitda?.Score ?? 0.0; criteriaCount++;
+            if (isBanks) scoreValue++; else scoreValue += netDebtEbitda?.Score ?? 0.0; criteriaCount++;
+            if (isBanks) scoreValue++; else scoreValue += netDebt?.Score ?? 0.0; criteriaCount++;
+            scoreValue += debtRatio?.Score ?? 0.0; criteriaCount++;
+            scoreValue += debtEquity?.Score ?? 0.0; criteriaCount++;
+            scoreValue += netProfit?.Score ?? 0.0; criteriaCount++;
+            scoreValue += fcf?.Score ?? 0.0; criteriaCount++;
+            scoreValue += eps?.Score ?? 0.0; criteriaCount++;
+            scoreValue += roa?.Score ?? 0.0; criteriaCount++;
+            scoreValue += roe?.Score ?? 0.0; criteriaCount++;
+            if (isBanks) scoreValue++; else scoreValue += ebitdaRevenue?.Score ?? 0.0; criteriaCount++;
+            scoreValue += dividendYield?.Score ?? 0.0; criteriaCount++;
+            scoreValue += dividendAristocrat?.Score ?? 0.0; criteriaCount++;            
 
             double limitLo = criteriaCount / 3.0;
             double limitHi = limitLo * 2.0;
@@ -83,7 +83,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                 EbitdaRevenue = ebitdaRevenue,
                 DividendYield = dividendYield,
                 DividendAristocrat = dividendAristocrat,
-                Score = new AnalyseParameter<double>
+                Score = new DisplayParameter<double>
                 {
                     Value = scoreValueScale.RoundTo(2),
                     ColorFill = GetScoreColorFill(),
@@ -109,7 +109,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return score;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GetMarketCapAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GetMarketCapAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(ttmYear) - 1).ToString();
@@ -124,7 +124,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GetPeAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GetPeAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(ttmYear) - 1).ToString();
@@ -139,7 +139,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GetPbvAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GetPbvAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(ttmYear) - 1).ToString();
@@ -154,7 +154,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GeEvEbitdaAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GeEvEbitdaAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(ttmYear) - 1).ToString();
@@ -169,7 +169,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GetNetDebtEbitdaAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GetNetDebtEbitdaAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(ttmYear) - 1).ToString();
@@ -184,7 +184,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GetNetDebtAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GetNetDebtAsync(string ticker)
         {
             string predictYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(predictYear) - 1).ToString();
@@ -199,7 +199,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GetDebtRatioAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GetDebtRatioAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(ttmYear) - 1).ToString();
@@ -214,7 +214,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GetDebtEquityAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GetDebtEquityAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(ttmYear) - 1).ToString();
@@ -229,7 +229,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GetNetProfitAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GetNetProfitAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(ttmYear) - 1).ToString();
@@ -244,7 +244,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GetFcfAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GetFcfAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(ttmYear) - 1).ToString();
@@ -259,7 +259,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GetEpsAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GetEpsAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(ttmYear) - 1).ToString();
@@ -274,7 +274,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GetRoaAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GetRoaAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(ttmYear) - 1).ToString();
@@ -289,7 +289,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GetRoeAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GetRoeAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(ttmYear) - 1).ToString();
@@ -304,7 +304,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GetEbitdaRevenueAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GetEbitdaRevenueAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(ttmYear) - 1).ToString();
@@ -319,7 +319,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<double?>?> GetDividendYieldAsync(string ticker)
+        private async Task<DisplayScoreParameter<double?>?> GetDividendYieldAsync(string ticker)
         {
             string ttmYear = (await parameterRepository.GetParameterValueAsync(KnownParameters.TTMYear))!;
             string year = (int.Parse(ttmYear) - 1).ToString();
@@ -334,7 +334,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return result;
         }
 
-        private async Task<AnalyseRatioParameter<bool?>?> GetDividendAristocratAsync(string ticker) =>
+        private async Task<DisplayScoreParameter<bool?>?> GetDividendAristocratAsync(string ticker) =>
             await analyseParameterFactory.CreateDividendAristocratAsync(ticker);
     }
 }

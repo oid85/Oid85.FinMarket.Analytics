@@ -127,7 +127,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services.Life
             {
                 fundamentalData.TryGetValue(ticker, out var fundamental);
 
-                return fundamental?.MarketCap?.Ratio switch
+                return fundamental?.MarketCap?.Score switch
                 {
                     0.5 => 1.0,
                     0.75 => 2.0,
