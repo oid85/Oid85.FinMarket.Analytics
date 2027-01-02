@@ -50,16 +50,19 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
                     double tickerYield = GetPercentYield(tickerCandles);
 
-                    double deltaPercentSma = 0.0;
+                    double price = candleData[ticker].FindLast(x => x.Date <= date)?.Close ?? 0.0;
+                    double sma = smaData[ticker].FindLast(x => x.Date <= date)?.Value ?? 0.0;
+
+                    double deltaPercentSma = (price - sma) / price * 100.0;
 
                     var item = new CompareSmaItem
                     {
                         Date = date,
                         Ticker = ticker,
                         Yield = tickerYield.RoundTo(2),
-                        Price = tickerCandles[^1].Close.RoundTo(4),
+                        Price = price.RoundTo(4),
                         ColorFill = GetColor(tickerYield),
-                        DeltaPercentSma = deltaPercentSma
+                        DeltaPercentSma = deltaPercentSma.RoundTo(2)
                     };
 
                     if (deltaPercentSma > 0.0) moreItems.Add(item);
