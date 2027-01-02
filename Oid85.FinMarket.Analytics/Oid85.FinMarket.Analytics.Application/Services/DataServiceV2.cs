@@ -198,7 +198,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
 
                 var fundamentalParameterTickerSet = fundamentalParameterSet.Where(x => x.Ticker == ticker).ToHashSet();
 
-                var fundamentalParameter = new FundamentalCompanyData
+                var fundamentalCompanyData = new FundamentalCompanyData
                 {
                     Ticker = ticker,
                     CompanyName = instrument?.Name ?? string.Empty,
@@ -206,22 +206,22 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                     Price = candles is null || candles.Count == 0 ? null : candles[^1].Close
                 };
 
-                fundamentalParameter.Parameters.TryAdd(KnownFundamentalParameterTypes.NetProfit, FundamentalNetProfitHelper.CreateNetProfit(fundamentalParameterTickerSet, periods, calculateRatioPeriod));
+                fundamentalCompanyData.Parameters.TryAdd(KnownFundamentalParameterTypes.NetProfit, FundamentalNetProfitHelper.Create(fundamentalParameterTickerSet, periods, calculateRatioPeriod));
 
                 double maxScore = 0.0;
 
-                fundamentalParameter.Score += fundamentalParameter.Parameters[KnownFundamentalParameterTypes.NetProfit]!.Score; maxScore += 1.0;
+                fundamentalCompanyData.Score += fundamentalCompanyData.Parameters[KnownFundamentalParameterTypes.NetProfit]!.Score; maxScore += 1.0;
 
-                fundamentalParameter.Score = fundamentalParameter.Score / maxScore * 10.0;
+                fundamentalCompanyData.Score = fundamentalCompanyData.Score / maxScore * 10.0;
 
-                fundamentalParameter.ColorFill = fundamentalParameter.Score switch
+                fundamentalCompanyData.ColorFill = fundamentalCompanyData.Score switch
                 {
                     > 10.0 / 3.0 * 2.0 => KnownColors.LightGreen,
                     > 10.0 / 3.0 * 1.0 => KnownColors.LightYellow,
                     _ => KnownColors.LightRed
                 };
 
-                fundamentalData[ticker] = fundamentalParameter;
+                fundamentalData[ticker] = fundamentalCompanyData;
             }
 
             return fundamentalData;

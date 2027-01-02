@@ -6,7 +6,7 @@ namespace Oid85.FinMarket.Analytics.Application.Helpers
 {
     public static class FundamentalNetProfitHelper
     {
-        public static FundamentalCompanyParameter CreateNetProfit(HashSet<FundamentalParameter> fundamentalParameterSet, List<string> periods, string calculateRatioPeriod)
+        public static FundamentalCompanyParameter Create(HashSet<FundamentalParameter> fundamentalParameterSet, List<string> periods, string calculateRatioPeriod)
         {
             var (lastPeriod, lastValue, isActual, historyParameters) = GetFields(fundamentalParameterSet, periods, KnownFundamentalParameterTypes.NetProfit);
             var (score, scoreText, colorFill) = GetScore(historyParameters, calculateRatioPeriod);

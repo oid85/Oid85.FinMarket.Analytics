@@ -23,12 +23,10 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             var to = DateOnly.FromDateTime(DateTime.Today);
             var dates = DateUtils.GetDates(from, to);
             
-            List<string> compareTickers = JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync("CompareTickers") ?? string.Empty) ?? [];
-
             List<string> tickerList = [
                     KnownIndexTickers.MCFTR,
                     .. (await positionRepository.GetAsync()).Select(x => x.Ticker),
-                    .. compareTickers
+                    .. JsonSerializer.Deserialize<List<string>>(await parameterRepository.GetParameterValueAsync(KnownParameters.CompareTickers) ?? string.Empty) ?? []
                 ];
 
             var tickers = tickerList.Distinct().ToList();
