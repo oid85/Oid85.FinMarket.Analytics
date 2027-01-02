@@ -61,7 +61,7 @@ namespace Oid85.FinMarket.Analytics.Application.Services
                         Ticker = ticker,
                         Yield = tickerYield.RoundTo(2),
                         Price = price.RoundTo(4),
-                        ColorFill = GetColor(tickerYield),
+                        ColorFill = GetColor(deltaPercentSma),
                         DeltaPercentSma = deltaPercentSma.RoundTo(2)
                     };
 
@@ -81,12 +81,11 @@ namespace Oid85.FinMarket.Analytics.Application.Services
             return response;            
         }
 
-        private static string GetColor(double yield) =>
-            yield switch
+        private static string GetColor(double deltaPercentSma) =>
+            deltaPercentSma switch
             {
                 > 0.0 => KnownColors.LightGreen,
-                < -1.0 => KnownColors.LightRed,
-                <= 0.0 => KnownColors.LightYellow,                
+                < 0.0 => KnownColors.LightRed,                
                 _ => KnownColors.White
             };
 
